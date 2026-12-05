@@ -119,8 +119,8 @@
         "path": ".github/dependabot.yml"
       },
       {
-        "commits": 8,
-        "lines": 272,
+        "commits": 9,
+        "lines": 274,
         "path": ".github/workflows/ci.yml"
       },
       {
@@ -209,8 +209,8 @@
         "path": "SHIP_GATE.md"
       },
       {
-        "commits": 3,
-        "lines": 146,
+        "commits": 4,
+        "lines": 159,
         "path": "atlas/README.md"
       },
       {
@@ -219,18 +219,18 @@
         "path": "atlas/boundaries.yaml"
       },
       {
-        "commits": 3,
-        "lines": 395,
+        "commits": 4,
+        "lines": 430,
         "path": "atlas/page.json"
       },
       {
-        "commits": 3,
-        "lines": 1045,
+        "commits": 4,
+        "lines": 1083,
         "path": "atlas/statistics.json"
       },
       {
-        "commits": 3,
-        "lines": 5197,
+        "commits": 4,
+        "lines": 5231,
         "path": "atlas/structure.json"
       },
       {
@@ -369,8 +369,8 @@
         "path": "site/astro.config.mjs"
       },
       {
-        "commits": 4,
-        "lines": 13530,
+        "commits": 5,
+        "lines": 15432,
         "path": "site/package-lock.json"
       },
       {
@@ -659,9 +659,17 @@
     "level": "low",
     "reason": "fewer than 25 source files reach 10 revisions in the window"
   },
-  "generatedAt": "2026-11-11T22:22:00.973Z",
+  "generatedAt": "2026-12-05T18:45:26.893Z",
   "generatedFrom": {
-    "commit": "3d3891fcfd6ff7ccc7bcb99531d087b20679853e"
+    "commit": "9b8a918dd32dc08f64ab1689350f46f1bd12022b"
+  },
+  "packageImports": {
+    "filesWithLeftOutImports": 0,
+    "importSitesNotPackageNames": 0,
+    "importSitesPackageInternal": 0,
+    "importSitesResolvedInRepository": 0,
+    "namesLeftOut": {},
+    "namesLeftOutOmitted": 0
   },
   "pairs": [
     {
@@ -773,16 +781,16 @@
     "floor": "fallen",
     "floorHeld": false,
     "floorTrigger": "revision-depth",
-    "headDate": "2026-10-20T16:05:41-04:00",
+    "headDate": "2026-12-05T13:24:47-05:00",
     "inScopeFiles": 109,
     "pinnedStart": null,
     "priorFloor": "fallen",
-    "qualifyingCommits": 33,
+    "qualifyingCommits": 35,
     "qualifyingMinimum": 30,
     "revisions": 5,
     "shared": 10,
     "sharedFloorUsed": 3,
-    "since": "2026-04-23T20:05:41.000Z",
+    "since": "2026-06-08T18:24:47.000Z",
     "sourceExtensions": [
       ".js",
       ".mjs",
