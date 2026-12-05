@@ -1,15 +1,14 @@
 # mcp-arcade: how it works
 
-Mapped at 2026-11-11 from commit 3d3891f by Atlas 1.26.0.
+Mapped at 2026-12-05 from commit 9b8a918 by Atlas 1.28.0.
 
 ## What this is
 
 6 parts, mostly Python (40 files), CSS (2), TypeScript (2), Astro (1) and JavaScript (1). Work enters through 4 doors; CI and Release each reach 2 parts, and CI is followed because a pull request goes through it. It publishes to PyPI. It deploys a site to GitHub Pages. People run mcp-arcade.
 
-## What changed since 2026-09-30 (7c8960e)
+## What changed since 2026-11-11 (3d3891f)
 
-- src/mcp_arcade/**/* is now read by src/mcp_arcade/docker.py.
-- 3 files changed content, across 2 parts.
+Nothing structural changed since 2026-11-11; 2 files changed content.
 
 ## What comes in
 
@@ -68,7 +67,7 @@ Nothing in this repository writes to a tracked place this map can see.
 
 ## Hand-authored
 
-People write .github/, docs/, the repository root and site/; 2 writes with paths built at run time may land here.
+People write .github/, the repository root and site/. The data in docs/ is written by no code this map names; 2 writes with paths built at run time may land here.
 
 ## Where to start
 
