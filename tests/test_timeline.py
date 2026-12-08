@@ -551,8 +551,14 @@ def _changed_paths() -> list[str]:
             ["git", *args], cwd=REPO, capture_output=True, text=True, check=True
         ).stdout
 
+    base = "origin/main"
     try:
-        committed = git("diff", "--name-only", "main...HEAD").splitlines()
+        git("rev-parse", "--verify", base)
+    except (OSError, subprocess.CalledProcessError):  # pragma: no cover - env guard
+        base = "main"
+
+    try:
+        committed = git("diff", "--name-only", f"{base}...HEAD").splitlines()
         working = git("status", "--porcelain")
     except (OSError, subprocess.CalledProcessError) as exc:  # pragma: no cover - env guard
         pytest.skip(f"git is not usable here: {exc}")

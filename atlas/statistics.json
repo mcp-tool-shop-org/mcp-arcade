@@ -42,6 +42,24 @@
         "collapsed": false,
         "confidence": "low",
         "importsAndCoChanges": [],
+        "importsOnly": [
+          "tests"
+        ]
+      },
+      "cohesion": null,
+      "cohesionDropped": false,
+      "confidence": "low",
+      "highWater": null,
+      "name": "fuzz",
+      "qualifyingSourceCommits": 0,
+      "rebaseline": null
+    },
+    {
+      "breakage": {
+        "coChangesOnly": [],
+        "collapsed": false,
+        "confidence": "low",
+        "importsAndCoChanges": [],
         "importsOnly": []
       },
       "cohesion": null,
@@ -76,7 +94,9 @@
         "importsAndCoChanges": [
           "tests"
         ],
-        "importsOnly": []
+        "importsOnly": [
+          "fuzz"
+        ]
       },
       "cohesion": 0.454546,
       "cohesionDropped": false,
@@ -119,19 +139,24 @@
         "path": ".github/dependabot.yml"
       },
       {
-        "commits": 9,
-        "lines": 274,
+        "commits": 11,
+        "lines": 290,
         "path": ".github/workflows/ci.yml"
       },
       {
-        "commits": 1,
-        "lines": 50,
+        "commits": 2,
+        "lines": 54,
         "path": ".github/workflows/pages.yml"
       },
       {
-        "commits": 2,
-        "lines": 60,
+        "commits": 3,
+        "lines": 62,
         "path": ".github/workflows/release.yml"
+      },
+      {
+        "commits": 1,
+        "lines": 57,
+        "path": ".github/workflows/scorecard.yml"
       },
       {
         "commits": 3,
@@ -184,8 +209,8 @@
         "path": "README.ja.md"
       },
       {
-        "commits": 21,
-        "lines": 807,
+        "commits": 22,
+        "lines": 809,
         "path": "README.md"
       },
       {
@@ -209,8 +234,8 @@
         "path": "SHIP_GATE.md"
       },
       {
-        "commits": 4,
-        "lines": 159,
+        "commits": 5,
+        "lines": 168,
         "path": "atlas/README.md"
       },
       {
@@ -219,18 +244,18 @@
         "path": "atlas/boundaries.yaml"
       },
       {
-        "commits": 4,
-        "lines": 430,
+        "commits": 5,
+        "lines": 458,
         "path": "atlas/page.json"
       },
       {
-        "commits": 4,
-        "lines": 1083,
+        "commits": 5,
+        "lines": 1125,
         "path": "atlas/statistics.json"
       },
       {
-        "commits": 4,
-        "lines": 5231,
+        "commits": 5,
+        "lines": 5518,
         "path": "atlas/structure.json"
       },
       {
@@ -659,9 +684,9 @@
     "level": "low",
     "reason": "fewer than 25 source files reach 10 revisions in the window"
   },
-  "generatedAt": "2026-12-05T18:45:26.893Z",
+  "generatedAt": "2026-12-08T07:42:07.117Z",
   "generatedFrom": {
-    "commit": "9b8a918dd32dc08f64ab1689350f46f1bd12022b"
+    "commit": "8e214e036beea5f2e5051cbf9db738df0689874a"
   },
   "packageImports": {
     "filesWithLeftOutImports": 0,
@@ -682,9 +707,9 @@
     {
       "a": "CHANGELOG.md",
       "b": "README.md",
-      "either": 16,
+      "either": 17,
       "shared": 10,
-      "strength": 0.625
+      "strength": 0.588235
     },
     {
       "a": "CHANGELOG.md",
@@ -699,13 +724,6 @@
       "either": 10,
       "shared": 8,
       "strength": 0.8
-    },
-    {
-      "a": "CLAUDE.md",
-      "b": "README.md",
-      "either": 14,
-      "shared": 7,
-      "strength": 0.5
     },
     {
       "a": "CLAUDE.md",
@@ -737,17 +755,10 @@
     },
     {
       "a": "README.md",
-      "b": "site/src/content/docs/handbook/reference.md",
-      "either": 16,
-      "shared": 8,
-      "strength": 0.5
-    },
-    {
-      "a": "README.md",
       "b": "src/mcp_arcade/cli.py",
-      "either": 13,
+      "either": 14,
       "shared": 7,
-      "strength": 0.538462
+      "strength": 0.5
     },
     {
       "a": "site/src/content/docs/handbook/reference.md",
@@ -772,7 +783,7 @@
     }
   ],
   "parameters": {
-    "appliedChangesetLimit": 27.25,
+    "appliedChangesetLimit": 28.5,
     "changeset": 50,
     "changesetFraction": 0.25,
     "cohesionDrop": 0.2,
@@ -781,16 +792,16 @@
     "floor": "fallen",
     "floorHeld": false,
     "floorTrigger": "revision-depth",
-    "headDate": "2026-12-05T13:24:47-05:00",
-    "inScopeFiles": 109,
+    "headDate": "2026-12-07T09:56:45-05:00",
+    "inScopeFiles": 114,
     "pinnedStart": null,
     "priorFloor": "fallen",
-    "qualifyingCommits": 35,
+    "qualifyingCommits": 39,
     "qualifyingMinimum": 30,
     "revisions": 5,
     "shared": 10,
     "sharedFloorUsed": 3,
-    "since": "2026-06-08T18:24:47.000Z",
+    "since": "2026-06-10T14:56:45.000Z",
     "sourceExtensions": [
       ".js",
       ".mjs",
