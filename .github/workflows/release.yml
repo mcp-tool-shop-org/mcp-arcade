@@ -1,49 +1,98 @@
 # Filename and environment name are load-bearing: they must match the
-# PyPI Trusted Publisher (pending: mcp-arcade / GitHub /
+# PyPI Trusted Publisher (mcp-arcade / GitHub /
 # mcp-tool-shop-org/mcp-arcade / release.yml / environment release).
+#
+# Immutable-release flow (org-wide Immutable Releases = All repositories):
+#   1. Tag push `vX.Y.Z` (or workflow_dispatch against an existing `vX.Y.Z` tag)
+#      runs frozen dependency sync, lint, strict pytest, and `uv build`.
+#   2. Attest SLSA build provenance (`actions/attest-build-provenance`) and
+#      publish wheel + sdist to PyPI via OIDC Trusted Publishing.
+#   3. Sign every wheel, sdist, and `SHA256SUMS.txt` into `<artifact>.sigstore.json`
+#      bundles via keyless Cosign OIDC so OpenSSF Scorecard `Signed-Releases`
+#      verifies every asset.
+#   4. Stage all assets onto a `--draft` GitHub Release FIRST, then seal the
+#      immutable release at the very end with `gh release edit "$TAG" --draft=false`.
 name: Release
 
 on:
-  release:
-    types: [published]
+  push:
+    tags:
+      - "v*"
   workflow_dispatch:
+    inputs:
+      tag:
+        description: "Existing vX.Y.Z tag to release (e.g. v0.2.1)"
+        required: true
+        type: string
+
+permissions:
+  contents: read
 
 # Never cancel a publish mid-flight.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: ${{ github.workflow }}-${{ inputs.tag || github.ref }}
   cancel-in-progress: false
 
 jobs:
   pypi:
-    name: Publish to PyPI
+    name: Publish to PyPI & Immutable GitHub Release
+    if: >-
+      (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v'))
+      || (github.event_name == 'workflow_dispatch' && startsWith(inputs.tag, 'v'))
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     environment:
       name: release
       url: https://pypi.org/project/mcp-arcade/
     permissions:
       id-token: write
       contents: write
+      attestations: write
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.tag || github.ref }}
+          fetch-depth: 0
+          persist-credentials: false
 
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           python-version: "3.12"
 
-      - name: Install
+      - name: Sync frozen dependencies
+        run: uv sync --frozen --all-extras --dev
+
+      - name: Verify release tag matches pyproject.toml version
+        id: tag
+        env:
+          INPUT_TAG: ${{ inputs.tag }}
+          REF_NAME: ${{ github.ref_name }}
         run: |
-          python -m pip install --upgrade pip
-          pip install -e ".[dev]" build
-          pip install ruff==0.16.6
+          set -euo pipefail
+          TAG="${INPUT_TAG:-$REF_NAME}"
+          TAG_VERSION="${TAG#v}"
+          PKG_VERSION="$(uv run python -c 'import tomllib, pathlib; print(tomllib.loads(pathlib.Path("pyproject.toml").read_text(encoding="utf-8"))["project"]["version"])')"
+          if [ "$TAG_VERSION" != "$PKG_VERSION" ]; then
+            echo "::error::Tag ${TAG} (${TAG_VERSION}) does not match pyproject.toml version ${PKG_VERSION}"
+            exit 1
+          fi
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
 
       - name: Verify
         run: |
-          ruff format --check .
-          ruff check .
-          pytest tests/ -v --tb=short
+          uv run ruff format --check .
+          uv run ruff check .
+          uv run pytest -W error tests/ -v --tb=short
 
-      - name: Build
-        run: python -m build
+      - name: Build distributions
+        run: uv build
+
+      - name: Attest SLSA build provenance
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: |
+            dist/*.whl
+            dist/*.tar.gz
 
       - name: Publish to PyPI
         uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
@@ -51,8 +100,32 @@ jobs:
           verbose: true
           print-hash: true
 
-      - name: Attach dist to GitHub release
-        if: github.event_name == 'release'
+      - name: Install Cosign
+        uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+
+      - name: Sign release artifacts (.sigstore.json)
+        run: |
+          set -euo pipefail
+          mkdir -p release-assets
+          cp dist/*.whl dist/*.tar.gz release-assets/
+          (cd release-assets && sha256sum *.whl *.tar.gz > SHA256SUMS.txt)
+          for artifact in release-assets/*.whl release-assets/*.tar.gz release-assets/SHA256SUMS.txt; do
+            cosign sign-blob --yes --bundle "${artifact}.sigstore.json" "${artifact}"
+          done
+
+      - name: Stage draft GitHub Release and publish
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release upload "${{ github.event.release.tag_name }}" dist/* --clobber
+          TAG: ${{ steps.tag.outputs.tag }}
+        run: |
+          set -euo pipefail
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" release-assets/* --clobber
+          else
+            gh release create "$TAG" release-assets/* \
+              --draft \
+              --verify-tag \
+              --title "$TAG" \
+              --generate-notes
+          fi
+          gh release edit "$TAG" --draft=false
