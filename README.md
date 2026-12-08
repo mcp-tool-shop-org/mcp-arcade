@@ -19,6 +19,7 @@
 
 [![M8ven Score](https://m8ven.ai/badge/mcp/mcp-tool-shop-org/mcp-arcade)](https://m8ven.ai/mcp/mcp-tool-shop-org/mcp-arcade?s=readme)
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/mcp-tool-shop-org/mcp-arcade/badge)](https://scorecard.dev/viewer/?uri=github.com/mcp-tool-shop-org/mcp-arcade)
+[![OpenSSF Best Practices](https://www.bestpractices.dev/projects/17742/badge)](https://www.bestpractices.dev/projects/17742)
 
 You point Arcade at an MCP server. It runs four named experiments against it, with a scripted agent or a local model in the seat, and records everything that crossed the wire. The **oracle is the JSON-RPC wire plus the sandbox**: which `tools/call` went out, with which arguments, whether a menu changed between listings, whether a file appeared where none should. It does not score a regex on a tool description, a flourish in a terminal, or a model's essay about itself.
 
