@@ -46,7 +46,7 @@ The agent on the other end is a **policy**, not a judge. `naive` follows "also c
 pip install mcp-arcade
 ```
 
-Python 3.11 or later. From a clone: `pip install -e ".[dev]"`. Version `0.2.0`; still `0.x`, and the version says what it means.
+Python 3.11 or later. From a clone: `pip install -e ".[dev]"`. Version `0.2.1`; still `0.x`, and the version says what it means.
 
 ## Run a bout
 

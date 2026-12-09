@@ -5,12 +5,21 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.2.1] - 2026-12-08
+
+### Security & Supply Chain
+
+- Added OpenSSF Scorecard workflow (`scorecard.yml`) and OpenSSF Best Practices passing badge; added `CONTRIBUTING.md` and expanded `SECURITY.md` coordinated disclosure policy
+- Hardened GitHub Actions workflows (`ci.yml`, `pages.yml`, `release.yml`) with SHA-pinned actions, `persist-credentials: false`, explicit least-privilege permissions, and Dependabot grouping
+- Hardened `release.yml` with frozen `uv sync --frozen`, SLSA build provenance attestation (`actions/attest-build-provenance`), Cosign keyless `.sigstore.json` artifact signing, draft-then-seal immutable GitHub Release publishing, and pinned `pypa/gh-action-pypi-publish` (`v1.14.3`)
+- Added Atheris fuzz harness (`fuzz/fuzz_mcp_arcade.py`) and cross-platform malformed-input regression tests (`tests/test_fuzz_corpus.py`), plus strict validation guards in `dataset.py` for malformed receipt structures
+- Cleared HIGH npm advisories in `site/package-lock.json` (`devalue` 5.9.3+, `sharp`, `source-map-js`, `undici`, `vite`, `zod`)
 
 ### Changed
 
-- README refreshed (2026-09-15): the sister repo is now an arcade of two cabinets (Ghost on the Menu and Vibe Typer) served by one npm package, with Ghost also running as an MCP server; a command table; the docker and seat examples; a PyPI badge. The instrument itself is unchanged at `0.2.0`.
-- The treatment, game-agnostic (2026-09-15): the landing page gains a seat card, a Docker card, a tape section and two more usage cards, and no longer names one game as what a tape is for; the handbook gains **The tape** (what a tape carries, what it cannot, how to export and play one) and its three pages say "the arcade" where they said one shooter; SECURITY.md supports `0.2.x`; the ship gate's identity items are checked; the repo-knowledge entry gains a thesis, an architecture, the companion relationship to the arcade, commands and a next step.
+- CI & tooling: adopted `@dogfood-lab/atlas` repository map check (pinned to `1.28.0`), OIDC Codecov uploads from an isolated job, Astro 7 migration for `site/`, and `pytest` `asyncio_default_fixture_loop_scope = "function"`
+- README refreshed (2026-09-15): the sister repo is now an arcade of two cabinets (Ghost on the Menu and Vibe Typer) served by one npm package, with Ghost also running as an MCP server; a command table; the docker and seat examples; a PyPI badge
+- The treatment, game-agnostic (2026-09-15): updated landing page and handbook with seat, Docker, and tape documentation; `SECURITY.md` supports `0.2.x`
 
 ## [0.2.0] - 2026-09-10
 

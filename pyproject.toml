@@ -1,6 +1,6 @@
 [project]
 name = "mcp-arcade"
-version = "0.2.0"
+version = "0.2.1"
 description = "GameDay testing for MCP servers — four experiments over the JSON-RPC wire, a Docker sandbox, agent seats, receipts and tapes. The oracle is the wire, not the scoreboard."
 readme = "README.md"
 license = "MIT"
