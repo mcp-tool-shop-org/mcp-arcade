@@ -39,9 +39,9 @@
   ],
   "changes": {
     "fileCounts": {
-      "added": 5,
+      "added": 0,
       "assigned": 0,
-      "changed": 10,
+      "changed": 19,
       "moved": 0,
       "parts": 5,
       "removed": 0,
@@ -49,82 +49,16 @@
     },
     "items": [
       {
-        "kind": "import-added",
-        "sentence": "fuzz now imports src.",
-        "subjects": [
-          "fuzz",
-          "src"
-        ]
-      },
-      {
-        "kind": "import-added",
-        "sentence": "tests now imports fuzz.",
-        "subjects": [
-          "tests",
-          "fuzz"
-        ]
-      },
-      {
-        "kind": "door",
-        "sentence": "CI's pull request trigger now also names `fuzz/**` and `uv.lock`.",
-        "subjects": [
-          ".github/workflows/ci.yml"
-        ]
-      },
-      {
-        "kind": "door",
-        "sentence": "CI's push trigger now also names `fuzz/**` and `uv.lock`.",
-        "subjects": [
-          ".github/workflows/ci.yml"
-        ]
-      },
-      {
-        "kind": "door",
-        "sentence": "CI now also checks fuzz/.",
-        "subjects": [
-          ".github/workflows/ci.yml",
-          "fuzz/"
-        ]
-      },
-      {
-        "kind": "door",
-        "sentence": "And 5 more changes to doors.",
-        "subjects": []
-      },
-      {
-        "kind": "landing",
-        "sentence": "pyproject.toml is now read by .github/workflows/release.yml.",
-        "subjects": [
-          "pyproject.toml",
-          ".github/workflows/release.yml"
-        ]
-      },
-      {
-        "kind": "landing",
-        "sentence": "tests/fixtures/naive-ndjson.json is now also read by tests/test_fuzz_corpus.py.",
-        "subjects": [
-          "tests/fixtures/naive-ndjson.json",
-          "tests/test_fuzz_corpus.py"
-        ]
-      },
-      {
-        "kind": "part",
-        "sentence": "fuzz is a new part, drawn from `fuzz/**`.",
-        "subjects": [
-          "fuzz"
-        ]
-      },
-      {
         "kind": "counts",
-        "sentence": "5 files added and 10 changed content, across 5 parts.",
+        "sentence": "Nothing structural changed since 2026-12-08; 19 files changed content.",
         "subjects": []
       }
     ],
     "since": {
-      "commit": "9b8a918dd32dc08f64ab1689350f46f1bd12022b",
-      "generatedAt": "2026-12-05T18:45:26.893Z"
+      "commit": "8e214e036beea5f2e5051cbf9db738df0689874a",
+      "generatedAt": "2026-12-08T07:42:07.117Z"
     },
-    "unchanged": false
+    "unchanged": true
   },
   "changesTogether": [
     {
@@ -144,12 +78,12 @@
     }
   ],
   "changesTogetherNote": [
-    "1 file changed together with its own test, as expected.",
+    "2 files changed together with their own tests, as expected.",
     "Confidence is low: fewer than 25 source files reach 10 revisions in the window.",
     "Window: 180 days; a pair counts from 3 shared commits, since 0 source files reach 10 revisions; the floor rises to 10 when 25 do."
   ],
-  "changesTogetherWithTests": 1,
-  "commit": "8e214e036beea5f2e5051cbf9db738df0689874a",
+  "changesTogetherWithTests": 2,
+  "commit": "97bafb948f25172f6225cc8b02c060062b5dc1dc",
   "defaultBranch": "main",
   "derived": "7 parts, mostly Python (42 files), CSS (2), TypeScript (2), Astro (1) and JavaScript (1). Work enters through 5 doors; CI and Release each reach 3 parts, and CI is followed because a pull request goes through it. It publishes to PyPI. It deploys a site to GitHub Pages. People run mcp-arcade.",
   "doors": [
@@ -345,7 +279,7 @@
   ],
   "engine": "1.28.0",
   "generated": [],
-  "generatedAt": "2026-12-08T07:42:07.117Z",
+  "generatedAt": "2027-01-02T05:29:47.216Z",
   "limits": [
     "2 writes use paths built at run time and are not named here.",
     "5 writes and 7 reads go to a path their caller passes, not to this repository.",

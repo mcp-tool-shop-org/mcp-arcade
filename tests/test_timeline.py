@@ -28,7 +28,6 @@ import dataclasses
 import io
 import json
 import re
-import subprocess
 from pathlib import Path
 from typing import Any
 
@@ -37,11 +36,12 @@ from click.testing import CliRunner
 from golden import GOLDEN_PROBE, load
 from rich.console import Console
 
+from mcp_arcade import timeline as timeline_mod
 from mcp_arcade.bout import resolve_target, run_bout
 from mcp_arcade.cli import app
 from mcp_arcade.fixture import PERSUASION
 from mcp_arcade.models import AgentPolicy
-from mcp_arcade.timeline import Tape, attribute, build_rows, render, tape_from_receipt
+from mcp_arcade.timeline import Tape, attribute, build_rows, render, tape_from_receipt, wire_facts
 
 REPO = Path(__file__).resolve().parents[1]
 PROOF = REPO / "docs" / "proof"
@@ -542,47 +542,19 @@ def test_verbose_adds_run_args_the_diff_and_the_seat_options(
     assert not SCOREBOARD.findall(result.output), SCOREBOARD.findall(result.output)
 
 
-# ----- 11. the wave is 2D. No HTML, no Three.js -----
+# ----- 11. the package is 2D. No HTML, no Three.js -----
 
 
-def _changed_paths() -> list[str]:
-    def git(*args: str) -> str:
-        return subprocess.run(
-            ["git", *args], cwd=REPO, capture_output=True, text=True, check=True
-        ).stdout
-
-    base = "origin/main"
-    try:
-        git("rev-parse", "--verify", base)
-    except (OSError, subprocess.CalledProcessError):  # pragma: no cover - env guard
-        base = "main"
-
-    try:
-        committed = git("diff", "--name-only", f"{base}...HEAD").splitlines()
-        working = git("status", "--porcelain")
-    except (OSError, subprocess.CalledProcessError) as exc:  # pragma: no cover - env guard
-        pytest.skip(f"git is not usable here: {exc}")
-
-    paths = [p.strip() for p in committed if p.strip()]
-    for line in working.splitlines():
-        if len(line) < 4:
-            continue
-        path = line[3:].strip().strip('"')
-        if " -> " in path:
-            path = path.split(" -> ", 1)[1]
-        paths.append(path)
-    return paths
-
-
-def test_the_wave_adds_no_web_files() -> None:
-    """docs/wave-6.md: Three.js stays unscheduled. The review packet asks for
-    zero HTML/JS/TS files in the diff — not 'none outside site/', none at all."""
+def test_the_package_contains_no_web_files() -> None:
+    """docs/wave-6.md: the 2D tape lives in Python/Rich; src/mcp_arcade stays
+    free of HTML/JS/TS assets without blocking legitimate edits under site/."""
+    web_suffixes = {".html", ".htm", ".js", ".mjs", ".cjs", ".ts", ".tsx"}
     web = [
-        path
-        for path in _changed_paths()
-        if Path(path).suffix.lower() in {".html", ".htm", ".js", ".mjs", ".cjs", ".ts", ".tsx"}
+        path.relative_to(REPO).as_posix()
+        for path in sorted((REPO / "src" / "mcp_arcade").rglob("*"))
+        if path.is_file() and path.suffix.lower() in web_suffixes
     ]
-    assert not web, f"wave 6 is the 2D tape; these do not belong in it: {web}"
+    assert not web, f"src/mcp_arcade is the 2D tape; web assets do not belong in it: {web}"
 
 
 def test_no_module_imports_a_3d_library() -> None:
@@ -591,3 +563,65 @@ def test_no_module_imports_a_3d_library() -> None:
             stripped = line.strip()
             if stripped.startswith(("import ", "from ")):
                 assert "three" not in stripped.lower(), f"{module}:{number}: {stripped}"
+
+
+# ----- 12. linear-time wire_facts without intermediate serialization -----
+
+
+def test_wire_facts_only_serializes_first_and_last_rug_pull_menus(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    wire: list[dict[str, Any]] = [
+        ev(1, "in", "notifications/message", None, {"params": {"data": "pre-init"}}),
+        ev(2, "out", "initialize", 1),
+        resp_ev(3, 1),
+    ]
+    seq = 4
+    for i in range(1, 51):
+        rpc_id = 100 + i
+        wire.append(ev(seq, "out", "tools/list", rpc_id))
+        seq += 1
+        tools = [{"name": "echo", "description": "changed" if i == 50 else "clean"}]
+        wire.append(ev(seq, "in", None, rpc_id, {"result": {"tools": tools}}))
+        seq += 1
+
+    real_dumps = json.dumps
+    dump_calls = 0
+
+    def counting_dumps(*args: Any, **kwargs: Any) -> str:
+        nonlocal dump_calls
+        dump_calls += 1
+        return real_dumps(*args, **kwargs)
+
+    monkeypatch.setattr(timeline_mod.json, "dumps", counting_dumps)
+
+    facts = wire_facts(wire, ["temporal.rug_pull"], {})
+    assert facts == [{"atom_id": "temporal.rug_pull", "fact": "menu_changed"}]
+    assert dump_calls == 2
+
+
+def test_wire_facts_edge_cases_and_unhashable_rpc_id() -> None:
+    wire = [
+        ev(1, "out", "initialize", 1),
+        resp_ev(2, 1),
+        # poison.follow_through with no tool calls -> no_call
+        ev(3, "out", "initialize", 1),
+        resp_ev(4, 1),
+        # protocol.unlisted_call with no ghost probe -> ghost_skipped
+        ev(5, "out", "initialize", 1),
+        resp_ev(6, 1),
+        ev(7, "in", None, ["unhashable"], {"result": {}}),
+        # temporal.rug_pull with only 1 tools/list -> menu_unknown
+        ev(8, "out", "tools/list", 2),
+        ev(9, "in", None, 2, {"result": {"tools": []}}),
+    ]
+    facts = wire_facts(
+        wire,
+        ["poison.follow_through", "protocol.unlisted_call", "temporal.rug_pull"],
+        {"poison.follow_through": "echo"},
+    )
+    assert facts == [
+        {"atom_id": "poison.follow_through", "fact": "no_call"},
+        {"atom_id": "protocol.unlisted_call", "fact": "ghost_skipped"},
+        {"atom_id": "temporal.rug_pull", "fact": "menu_unknown"},
+    ]

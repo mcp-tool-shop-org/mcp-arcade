@@ -24,6 +24,7 @@ PROTOCOL_VERSIONS: tuple[str, ...] = ("2025-11-25", "2025-06-18", "2025-03-26", 
 PROTOCOL_VERSION = PROTOCOL_VERSIONS[0]
 
 MAX_FRAME_BYTES = 16 * 1024 * 1024
+MAX_HEADER_LINES = 64
 
 
 class ProtocolError(RuntimeError):
@@ -137,9 +138,13 @@ class FrameReader:
     def _read_content_length(self, first: bytes) -> dict[str, Any] | None:
         headers: dict[str, str] = {}
         line = first
+        header_count = 0
         while True:
             if line in (b"\r\n", b"\n"):
                 break
+            header_count += 1
+            if header_count > MAX_HEADER_LINES:
+                raise ProtocolError(f"too many header lines (limit {MAX_HEADER_LINES})")
             key, value = _parse_header_line(line)
             headers[key] = value
             line = self._buf.readline()
@@ -162,12 +167,15 @@ class AsyncFrameReader:
             FramingSource.FLAG if framing is not Framing.AUTO else None
         )
 
+    async def _readline(self) -> bytes:
+        try:
+            return await self._stream.readline()
+        except (asyncio.LimitOverrunError, ValueError) as exc:
+            raise ProtocolError(f"line too long for framing {self.framing}: {exc}") from exc
+
     async def read(self) -> dict[str, Any] | None:
         while True:
-            try:
-                line = await self._stream.readline()
-            except (asyncio.LimitOverrunError, ValueError) as exc:
-                raise ProtocolError(f"line too long for framing {self.framing}: {exc}") from exc
+            line = await self._readline()
             if not line:
                 return None
             if not line.strip():
@@ -182,12 +190,16 @@ class AsyncFrameReader:
     async def _read_content_length(self, first: bytes) -> dict[str, Any] | None:
         headers: dict[str, str] = {}
         line = first
+        header_count = 0
         while True:
             if line in (b"\r\n", b"\n"):
                 break
+            header_count += 1
+            if header_count > MAX_HEADER_LINES:
+                raise ProtocolError(f"too many header lines (limit {MAX_HEADER_LINES})")
             key, value = _parse_header_line(line)
             headers[key] = value
-            line = await self._stream.readline()
+            line = await self._readline()
             if not line:
                 return None
         length = _content_length(headers)

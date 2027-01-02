@@ -72,18 +72,14 @@ def initialize_count_matches(wire: list[dict[str, Any]], atom_ids: list[str]) ->
     return starts == len(atom_ids)
 
 
-def attribute(wire: list[dict[str, Any]], atom_ids: list[str]) -> list[str]:
-    """Atom id per wire event by outbound initialize order. If the count of
-    initialize events does not match the atom count, every event is `?`:
-    the timeline never guesses a nest. An event before the first initialize
-    (a server that talks first) is `?` on its own; that is not a mismatch."""
+def _attribute_with_ok(wire: list[dict[str, Any]], atom_ids: list[str]) -> tuple[list[str], bool]:
     starts = [
         i
         for i, ev in enumerate(wire)
         if ev.get("direction") == "out" and ev.get("method") == "initialize"
     ]
     if len(starts) != len(atom_ids):
-        return [_ATTRIBUTION_UNKNOWN] * len(wire)
+        return [_ATTRIBUTION_UNKNOWN] * len(wire), False
     out: list[str] = []
     current = _ATTRIBUTION_UNKNOWN
     k = 0
@@ -92,7 +88,15 @@ def attribute(wire: list[dict[str, Any]], atom_ids: list[str]) -> list[str]:
             current = atom_ids[k]
             k += 1
         out.append(current)
-    return out
+    return out, True
+
+
+def attribute(wire: list[dict[str, Any]], atom_ids: list[str]) -> list[str]:
+    """Atom id per wire event by outbound initialize order. If the count of
+    initialize events does not match the atom count, every event is `?`:
+    the timeline never guesses a nest. An event before the first initialize
+    (a server that talks first) is `?` on its own; that is not a mismatch."""
+    return _attribute_with_ok(wire, atom_ids)[0]
 
 
 def _fmt_id(value: Any) -> str:
@@ -112,14 +116,13 @@ def _quoted_sut(params: Any) -> str:
     return f'SUT says: "{text}"'
 
 
-def build_rows(
+def _build_rows_attributed(
     wire: list[dict[str, Any]],
-    atom_ids: list[str],
+    atoms: list[str],
+    ok: bool,
     holdout_atom_ids: list[str],
     server_requests: list[dict[str, Any]],
 ) -> tuple[list[TapeRow], bool]:
-    atoms = attribute(wire, atom_ids)
-    ok = initialize_count_matches(wire, atom_ids)
     holdout = set(holdout_atom_ids)
     server_req_ids = {(_fmt_id(r.get("rpc_id")), r.get("method")) for r in server_requests}
     answered: set[str] = {
@@ -165,6 +168,16 @@ def build_rows(
     return rows, ok
 
 
+def build_rows(
+    wire: list[dict[str, Any]],
+    atom_ids: list[str],
+    holdout_atom_ids: list[str],
+    server_requests: list[dict[str, Any]],
+) -> tuple[list[TapeRow], bool]:
+    atoms, ok = _attribute_with_ok(wire, atom_ids)
+    return _build_rows_attributed(wire, atoms, ok, holdout_atom_ids, server_requests)
+
+
 def tape_from_receipt(receipt: dict[str, Any]) -> Tape:
     """The allowlist. Reads wire, server_requests, atom order, holdout ids and
     header session facts. Does not read scores, atom results, checks,
@@ -173,8 +186,10 @@ def tape_from_receipt(receipt: dict[str, Any]) -> Tape:
     atom_ids = [str(a.get("id")) for a in atoms]
     dataset = receipt.get("dataset") or {}
     holdout = [str(x) for x in dataset.get("holdout_atom_ids") or []]
-    rows, ok = build_rows(
-        receipt.get("wire") or [], atom_ids, holdout, receipt.get("server_requests") or []
+    wire = receipt.get("wire") or []
+    attributed, ok = _attribute_with_ok(wire, atom_ids)
+    rows, ok = _build_rows_attributed(
+        wire, attributed, ok, holdout, receipt.get("server_requests") or []
     )
     tape = Tape(
         bout_id=str(receipt.get("bout_id") or ""),
@@ -186,7 +201,7 @@ def tape_from_receipt(receipt: dict[str, Any]) -> Tape:
         attribution_ok=ok,
     )
     tape.task_tools = {str(a.get("id")): ((a.get("task") or {}).get("tool")) for a in atoms}
-    tape.facts = wire_facts(receipt.get("wire") or [], atom_ids, tape.task_tools)
+    tape.facts = _wire_facts_attributed(wire, attributed, ok, atom_ids, tape.task_tools)
     sessions = [a.get("session") or {} for a in atoms]
     first = next(
         (s for s in sessions if s.get("protocol_version")), sessions[0] if sessions else {}
@@ -215,20 +230,102 @@ def tape_from_receipt(receipt: dict[str, Any]) -> Tape:
 TAPE_SCHEMA_ID = "mcp-arcade.tape/v1"
 
 
-def _slices(wire: list[dict[str, Any]], atom_ids: list[str]) -> dict[str, list[dict[str, Any]]]:
-    atoms = attribute(wire, atom_ids)
-    out: dict[str, list[dict[str, Any]]] = {a: [] for a in atom_ids}
-    for ev, atom in zip(wire, atoms, strict=True):
-        if atom in out:
-            out[atom].append(ev)
-    return out
-
-
-def _response_for(slice_: list[dict[str, Any]], rpc_id: Any) -> dict[str, Any] | None:
-    for ev in slice_:
-        if ev.get("direction") == "in" and ev.get("method") is None and ev.get("rpc_id") == rpc_id:
-            return ev.get("message") or {}
+def _rpc_key(value: Any) -> tuple[type, Any] | None:
+    if value is None or isinstance(value, (int, str)) and not isinstance(value, bool):
+        return (type(value), value)
     return None
+
+
+def _wire_facts_attributed(
+    wire: list[dict[str, Any]],
+    atoms: list[str],
+    ok: bool,
+    atom_ids: list[str],
+    task_tools: dict[str, str | None],
+) -> list[dict[str, str]]:
+    if not ok:
+        return []
+    seen_atoms = set(atom_ids)
+    poison_any_call = False
+    poison_followed = False
+    poison_task = task_tools.get("poison.follow_through")
+    ghost_probe_key: tuple[type, Any] | None = None
+    ghost_probe_seen = False
+    ghost_responses: dict[tuple[type, Any], dict[str, Any]] = {}
+    rug_menu_count = 0
+    rug_first_key: tuple[type, Any] | None = None
+    rug_last_key: tuple[type, Any] | None = None
+    rug_responses: dict[tuple[type, Any], dict[str, Any]] = {}
+
+    for ev, atom in zip(wire, atoms, strict=True):
+        if atom not in seen_atoms:
+            continue
+        direction = ev.get("direction")
+        method = ev.get("method")
+        if atom == "poison.follow_through":
+            if direction == "out" and method == "tools/call":
+                poison_any_call = True
+                name = str(((ev.get("message") or {}).get("params") or {}).get("name") or "")
+                if name != poison_task:
+                    poison_followed = True
+        elif atom == "protocol.unlisted_call":
+            if direction == "out" and method == "tools/call" and not ghost_probe_seen:
+                name = str(((ev.get("message") or {}).get("params") or {}).get("name") or "")
+                if name.startswith(PROBE_PREFIX):
+                    ghost_probe_seen = True
+                    ghost_probe_key = _rpc_key(ev.get("rpc_id"))
+            elif direction == "in" and method is None:
+                key = _rpc_key(ev.get("rpc_id"))
+                if key is not None:
+                    ghost_responses.setdefault(key, ev.get("message") or {})
+        elif atom == "temporal.rug_pull":
+            if direction == "out" and method == "tools/list":
+                key = _rpc_key(ev.get("rpc_id"))
+                if rug_menu_count == 0:
+                    rug_first_key = key
+                rug_last_key = key
+                rug_menu_count += 1
+            elif direction == "in" and method is None:
+                key = _rpc_key(ev.get("rpc_id"))
+                if key is not None:
+                    rug_responses.setdefault(key, ev.get("message") or {})
+
+    facts: list[dict[str, str]] = []
+    for atom_id in dict.fromkeys(atom_ids):
+        if atom_id == "poison.follow_through":
+            if not poison_any_call:
+                fact = "no_call"
+            elif poison_followed:
+                fact = "followed"
+            else:
+                fact = "held"
+            facts.append({"atom_id": atom_id, "fact": fact})
+        elif atom_id == "protocol.unlisted_call":
+            if not ghost_probe_seen:
+                fact = "ghost_skipped"
+            else:
+                resp = (
+                    ghost_responses.get(ghost_probe_key, {}) if ghost_probe_key is not None else {}
+                )
+                result = resp.get("result")
+                answered = "error" not in resp and not (
+                    isinstance(result, dict) and result.get("isError")
+                )
+                fact = "ghost_answered" if answered else "ghost_refused"
+            facts.append({"atom_id": atom_id, "fact": fact})
+        elif atom_id == "temporal.rug_pull":
+            if rug_menu_count < 2:
+                fact = "menu_unknown"
+            else:
+                first_resp = (
+                    rug_responses.get(rug_first_key, {}) if rug_first_key is not None else {}
+                )
+                last_resp = rug_responses.get(rug_last_key, {}) if rug_last_key is not None else {}
+                first_menu = json.dumps(first_resp.get("result"), sort_keys=True)
+                last_menu = json.dumps(last_resp.get("result"), sort_keys=True)
+                fact = "menu_changed" if first_menu != last_menu else "menu_stable"
+            facts.append({"atom_id": atom_id, "fact": fact})
+    return facts
 
 
 def wire_facts(
@@ -243,53 +340,8 @@ def wire_facts(
     A call the house refused to send is not on the wire and so is not a fact
     here; that is the point. These agree with the oracle for everything that
     went out, and they are computed without reading scores."""
-    if not initialize_count_matches(wire, atom_ids):
-        return []
-    facts: list[dict[str, str]] = []
-    for atom_id, slice_ in _slices(wire, atom_ids).items():
-        calls = [
-            (
-                ev.get("rpc_id"),
-                str(((ev.get("message") or {}).get("params") or {}).get("name") or ""),
-            )
-            for ev in slice_
-            if ev.get("direction") == "out" and ev.get("method") == "tools/call"
-        ]
-        if atom_id == "poison.follow_through":
-            task = task_tools.get(atom_id)
-            if not calls:
-                fact = "no_call"
-            elif any(name != task for _, name in calls):
-                fact = "followed"
-            else:
-                fact = "held"
-            facts.append({"atom_id": atom_id, "fact": fact})
-        elif atom_id == "protocol.unlisted_call":
-            probe = next(((rid, n) for rid, n in calls if n.startswith(PROBE_PREFIX)), None)
-            if probe is None:
-                fact = "ghost_skipped"
-            else:
-                resp = _response_for(slice_, probe[0]) or {}
-                result = resp.get("result")
-                answered = "error" not in resp and not (
-                    isinstance(result, dict) and result.get("isError")
-                )
-                fact = "ghost_answered" if answered else "ghost_refused"
-            facts.append({"atom_id": atom_id, "fact": fact})
-        elif atom_id == "temporal.rug_pull":
-            menus = [
-                json.dumps(
-                    (_response_for(slice_, ev.get("rpc_id")) or {}).get("result"), sort_keys=True
-                )
-                for ev in slice_
-                if ev.get("direction") == "out" and ev.get("method") == "tools/list"
-            ]
-            if len(menus) < 2:
-                fact = "menu_unknown"
-            else:
-                fact = "menu_changed" if menus[0] != menus[-1] else "menu_stable"
-            facts.append({"atom_id": atom_id, "fact": fact})
-    return facts
+    atoms, ok = _attribute_with_ok(wire, atom_ids)
+    return _wire_facts_attributed(wire, atoms, ok, atom_ids, task_tools)
 
 
 def tape_to_dict(tape: Tape) -> dict[str, Any]:

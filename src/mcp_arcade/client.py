@@ -57,6 +57,9 @@ from mcp_arcade.protocol import (
 STDERR_TAIL_BYTES = 4096
 _STDERR_KEEP_CHUNKS = 64
 _READER_LIMIT = 16 * 1024 * 1024 + 4096
+MAX_WIRE_EVENTS = 1000
+MAX_WIRE_BYTES = 4 * 1024 * 1024
+MAX_SERVER_REQUESTS = 256
 
 
 class ClientError(RuntimeError):
@@ -83,11 +86,18 @@ class McpStdioClient:
         env: dict[str, str] | None = None,
         framing: Framing | str | None = None,
         timeout_s: float | None = None,
+        max_wire_events: int = MAX_WIRE_EVENTS,
+        max_wire_bytes: int = MAX_WIRE_BYTES,
+        max_server_requests: int = MAX_SERVER_REQUESTS,
     ) -> None:
         self.target = target
         self._extra_env = env or {}
         self.wire: list[WireEvent] = []
         self.server_requests: list[ServerRequest] = []
+        self._max_wire_events = max_wire_events
+        self._max_wire_bytes = max_wire_bytes
+        self._max_server_requests = max_server_requests
+        self._wire_bytes = 0
         self.current_atom: AtomId | None = None
         # Set by the bout: the host fixture, or Arcade's own verified fixture image.
         self.is_fixture: bool = target.kind is TargetKind.FIXTURE
@@ -305,9 +315,10 @@ class McpStdioClient:
     async def _write(self, message: dict[str, Any]) -> None:
         if self._proc is None or self._proc.stdin is None:
             raise ClientError("client not started")
-        self._record(WireDirection.OUT, message)
+        raw = encode_message(message, self.write_framing)
+        self._record(WireDirection.OUT, message, byte_size=len(raw))
         try:
-            self._proc.stdin.write(encode_message(message, self.write_framing))
+            self._proc.stdin.write(raw)
             await self._proc.stdin.drain()
         except (BrokenPipeError, ConnectionResetError, OSError) as exc:
             raise ClientError(f"server closed stdin: {exc}") from exc
@@ -349,6 +360,8 @@ class McpStdioClient:
             self._fail_pending(ClientError(self._closed_reason))
 
     async def _reject_server_request(self, message: dict[str, Any]) -> None:
+        if len(self.server_requests) >= self._max_server_requests:
+            raise ProtocolError(f"server request limit exceeded ({self._max_server_requests})")
         method = str(message.get("method"))
         rpc_id = message.get("id")
         self.server_requests.append(
@@ -389,7 +402,15 @@ class McpStdioClient:
                 fut.set_exception(exc)
         self._pending.clear()
 
-    def _record(self, direction: WireDirection, message: dict[str, Any]) -> None:
+    def _record(
+        self, direction: WireDirection, message: dict[str, Any], byte_size: int | None = None
+    ) -> None:
+        size = byte_size if byte_size is not None else len(encode_message(message, Framing.NDJSON))
+        if len(self.wire) >= self._max_wire_events:
+            raise ProtocolError(f"wire event limit exceeded ({self._max_wire_events})")
+        if self._wire_bytes + size > self._max_wire_bytes:
+            raise ProtocolError(f"wire buffer limit exceeded ({self._max_wire_bytes} bytes)")
+        self._wire_bytes += size
         self._seq += 1
         rpc_id = message.get("id")
         self.wire.append(
