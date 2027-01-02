@@ -20,6 +20,8 @@ from __future__ import annotations
 import inspect as inspect_mod
 import json
 import socket
+import urllib.error
+import urllib.request
 from pathlib import Path
 from typing import Any
 
@@ -553,7 +555,14 @@ async def test_a_slow_endpoint_is_a_timeout_not_a_hang(sandbox: Path) -> None:
     assert issubclass(SeatTimeout, SeatError)
 
 
-async def test_an_endpoint_that_does_not_resolve_is_unreachable_not_a_crash() -> None:
+async def test_an_endpoint_that_does_not_resolve_is_unreachable_not_a_crash(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    def _fail_dns(*args: Any, **kwargs: Any) -> Any:
+        err = socket.gaierror(socket.EAI_NONAME, "name or service not known")
+        raise urllib.error.URLError(err)
+
+    monkeypatch.setattr(urllib.request, "urlopen", _fail_dns)
     config = SeatConfig(
         model=MODEL, endpoint="http://mcp-arcade-no-such-host.invalid:11434", timeout_s=5.0
     )
