@@ -11,6 +11,10 @@ export default defineConfig({
     starlight({
       title: 'MCP Arcade',
       description: 'GameDay testing for MCP servers. The oracle is the wire, not the scoreboard.',
+      components: {
+        Search: './src/components/Search.astro',
+        MarkdownContent: './src/components/MarkdownContent.astro',
+      },
       disable404Route: true,
       social: [
         { icon: 'github', label: 'GitHub', href: 'https://github.com/mcp-tool-shop-org/mcp-arcade' },

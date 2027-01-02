@@ -642,6 +642,7 @@ def test_fixture_skip_covers_default_argv_only(monkeypatch, kwargs) -> None:
 
 
 @requires_docker
+@pytest.mark.docker
 async def test_unavailable_sandbox_snapshot_is_an_atom_error(monkeypatch, tmp_path) -> None:
     async def _unavailable(name: str):
         return EnvSnapshot(), "unavailable"

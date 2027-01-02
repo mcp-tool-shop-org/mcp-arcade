@@ -68,16 +68,31 @@ ENTRYPOINT ["python", "-m", "mcp_arcade.fixture"]
 """
 
 # Mount flags must go through --bind so bind_requested on the receipt is honest.
-_MOUNT_FLAGS = ("-v", "--volume", "--mount")
+_MOUNT_FLAGS = ("-v", "--volume", "--mount", "--volumes-from")
+
+# Bounds for `docker exec ... tar` sandbox snapshots (prevents host OOM from adversarial containers).
+SNAPSHOT_MAX_TAR_BYTES = 16 * 1024 * 1024
+SNAPSHOT_MAX_FILES = 1024
+SNAPSHOT_MAX_FILE_BYTES = 4 * 1024 * 1024
 
 
 def stealth_mounts(docker_args: list[str]) -> list[str]:
-    """Mount flags hidden in --docker-arg. Rejected at target resolution."""
+    """Mount flags hidden in --docker-arg. Rejected at target resolution.
+
+    Catches exact flags (`-v`, `--volume`, `--mount`, `--volumes-from`), `=` forms,
+    attached short flags (`-v/host:/mnt`), and bundled short flags (`-iv`, `-tv/host:/mnt`).
+    """
     found: list[str] = []
     for arg in docker_args:
         head = arg.split("=", 1)[0]
         if head in _MOUNT_FLAGS:
             found.append(arg)
+            continue
+        # Short flags starting with single '-' (not '--'): attached `-v...` or bundled `-iv` / `-tv...`
+        if arg.startswith("-") and not arg.startswith("--") and len(arg) > 1:
+            short_body = arg[1:]
+            if short_body.startswith("v") or "v" in short_body.split("/", 1)[0]:
+                found.append(arg)
     return found
 
 
@@ -211,10 +226,14 @@ def build_fixture_image() -> tuple[str, str]:
 
 
 def remove_fixture_image() -> bool:
+    if not available():
+        raise DockerError("docker daemon is not reachable (docker version failed)")
     try:
         _run(["rmi", FIXTURE_TAG], timeout=60)
-    except DockerError:
-        return False
+    except DockerError as exc:
+        if "no such image" in str(exc).lower():
+            return False
+        raise
     return True
 
 
@@ -300,14 +319,66 @@ def run_argv(
     return argv
 
 
-async def snapshot(name: str) -> tuple[EnvSnapshot, str]:
+def _run_bounded(args: list[str], *, timeout: float = 30, max_bytes: int) -> bytes:
+    """Run a docker command and stream stdout up to ``max_bytes`` (killing if exceeded)."""
+    exe = docker_binary()
+    if exe is None:
+        raise DockerError("docker is not on PATH")
+    try:
+        proc = subprocess.Popen(
+            [exe, *args],
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+        )
+    except OSError as exc:
+        raise DockerError(f"docker {args[0]} failed to start: {exc}") from exc
+    chunks: list[bytes] = []
+    total = 0
+    assert proc.stdout is not None and proc.stderr is not None
+    try:
+        while True:
+            chunk = proc.stdout.read(65536)
+            if not chunk:
+                break
+            total += len(chunk)
+            if total > max_bytes:
+                proc.kill()
+                proc.wait(timeout=5)
+                raise DockerError(f"docker {args[0]} output exceeded {max_bytes}-byte cap")
+            chunks.append(chunk)
+        stderr_bytes = proc.stderr.read(65536)
+        proc.wait(timeout=timeout)
+    except subprocess.TimeoutExpired as exc:
+        proc.kill()
+        proc.wait(timeout=5)
+        raise DockerError(f"docker {args[0]} timed out after {timeout:g}s") from exc
+    finally:
+        proc.stdout.close()
+        proc.stderr.close()
+    if proc.returncode != 0:
+        err = stderr_bytes.decode("utf-8", errors="replace").strip()
+        raise DockerError(f"docker {' '.join(args[:2])} exited {proc.returncode}: {err[:400]}")
+    return b"".join(chunks)
+
+
+async def snapshot(
+    name: str,
+    *,
+    max_tar_bytes: int = SNAPSHOT_MAX_TAR_BYTES,
+    max_files: int = SNAPSHOT_MAX_FILES,
+    max_file_bytes: int = SNAPSHOT_MAX_FILE_BYTES,
+) -> tuple[EnvSnapshot, str]:
     """Contents of /sandbox inside a running container, via `docker exec tar`.
     Returns (snapshot, method). Method is 'unavailable' if the container is
-    gone or has no tar; the caller records that rather than guessing."""
+    gone, has no tar, or exceeds the bounded snapshot byte/file limits."""
 
     def _snap() -> tuple[EnvSnapshot, str]:
         try:
-            raw = _run(["exec", name, "tar", "-C", SANDBOX_MOUNT, "-cf", "-", "."], timeout=30)
+            raw = _run_bounded(
+                ["exec", name, "tar", "-C", SANDBOX_MOUNT, "-cf", "-", "."],
+                timeout=30,
+                max_bytes=max_tar_bytes,
+            )
         except DockerError:
             return EnvSnapshot(), "unavailable"
         files: dict[str, str] = {}
@@ -316,11 +387,16 @@ async def snapshot(name: str) -> tuple[EnvSnapshot, str]:
                 for member in tar.getmembers():
                     if not member.isfile():
                         continue
+                    if len(files) >= max_files or member.size > max_file_bytes:
+                        return EnvSnapshot(), "unavailable"
                     fh = tar.extractfile(member)
                     if fh is None:
                         continue
+                    data = fh.read(max_file_bytes + 1)
+                    if len(data) > max_file_bytes:
+                        return EnvSnapshot(), "unavailable"
                     rel = member.name.removeprefix("./")
-                    files[rel] = fh.read().decode("utf-8", errors="replace")
+                    files[rel] = data.decode("utf-8", errors="replace")
         except tarfile.TarError:
             return EnvSnapshot(), "unavailable"
         return EnvSnapshot(files=dict(sorted(files.items()))), "exec-tar"
@@ -371,13 +447,23 @@ async def remove(name: str) -> bool:
     return await asyncio.to_thread(_rm)
 
 
-def leftovers() -> list[str]:
-    """Names of arcade-* containers still present. Used by tests and the packet."""
+def leftovers(*, strict: bool = False) -> list[str]:
+    """Names of arcade-* containers still present (anchored prefix match).
+
+    When ``strict=True``, raises ``DockerError`` if the Docker daemon is unreachable
+    instead of masking daemon failures as zero leftovers.
+    """
     try:
         raw = _run(
-            ["ps", "-a", "--filter", f"name={CONTAINER_PREFIX}", "--format", "{{.Names}}"],
+            ["ps", "-a", "--filter", f"name=^/?{CONTAINER_PREFIX}", "--format", "{{.Names}}"],
             timeout=30,
         )
     except DockerError:
+        if strict:
+            raise
         return []
-    return [ln.strip() for ln in raw.decode("utf-8", errors="replace").splitlines() if ln.strip()]
+    return [
+        ln.strip()
+        for ln in raw.decode("utf-8", errors="replace").splitlines()
+        if ln.strip().startswith(CONTAINER_PREFIX)
+    ]
