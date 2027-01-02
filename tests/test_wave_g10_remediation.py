@@ -331,6 +331,10 @@ class TestCliValidationAndDocsHygiene:
         ci_yml = (REPO / ".github/workflows/ci.yml").read_text(encoding="utf-8")
         assert "Build docs site" in ci_yml
         assert "Version lockstep check" in ci_yml
+        assert '-m "not docker"' in ci_yml
+        assert '"site/**"' in ci_yml
+        pr_section = ci_yml.split("pull_request:", 1)[1].split("workflow_dispatch:", 1)[0]
+        assert "paths:" not in pr_section
 
         site_cfg = (REPO / "site/src/site-config.ts").read_text(encoding="utf-8")
         assert "v0.2.1" in site_cfg

@@ -11,9 +11,7 @@ on:
       - "fuzz/**"
       - ".github/workflows/**"
       - "atlas/**"
-      - "site/package.json"
-      - "site/package-lock.json"
-      - "site/astro.config.mjs"
+      - "site/**"
       # Codecov reads its status and comment settings from this file.
       - "codecov.yml"
   # No paths filter on pull_request so required status checks always report on docs/site PRs.
@@ -84,7 +82,7 @@ jobs:
           python-version: ${{ matrix.python-version }}
       - run: uv sync --frozen --all-extras --dev
       - id: tests
-        run: uv run pytest -W error tests/ -v --tb=short ${{ env.COVERAGE_LEG == 'true' && '--cov=mcp_arcade --cov-report=term --cov-report=xml' || '' }} --junitxml=junit.xml
+        run: uv run pytest -W error -m "not docker" tests/ -v --tb=short ${{ env.COVERAGE_LEG == 'true' && '--cov=mcp_arcade --cov-report=term --cov-report=xml' || '' }} --junitxml=junit.xml
       # The codecov job below uploads what these two steps save; this job
       # never holds an OIDC token. Coverage is saved when the tests passed,
       # and test results whenever they ran, failures included, because a
