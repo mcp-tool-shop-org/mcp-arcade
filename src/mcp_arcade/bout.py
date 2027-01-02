@@ -12,6 +12,7 @@ Sandboxes by target kind:
 
 from __future__ import annotations
 
+import asyncio
 import sys
 import uuid
 from collections.abc import Awaitable, Callable
@@ -158,7 +159,7 @@ async def run_bout(
     plan: docker.ContainerPlan | None = None
     if target.kind is TargetKind.DOCKER:
         # Builds the fixture image (no --image) or applies the --allow-live gate.
-        plan = docker.prepare(target, allow_live)
+        plan = await asyncio.to_thread(docker.prepare, target, allow_live)
     elif target.kind is not TargetKind.FIXTURE and not allow_live:
         raise PermissionError(
             "refusing to talk to a non-fixture server without --allow-live "
@@ -207,7 +208,7 @@ async def run_bout(
         # on docker targets: a poison leak must not appear on the rug-pull row.
         atom_dir = sandbox / _SHORT[atom_id]
         if plan is None:
-            atom_dir.mkdir(parents=True, exist_ok=True)
+            await asyncio.to_thread(atom_dir.mkdir, parents=True, exist_ok=True)
         env = {
             **_env(atom_dir / "leak.txt", poison=poison, rug_after=rug_after, unlisted=unlisted),
             **(extra_env or {}),
@@ -291,7 +292,7 @@ async def _one(
 
     async def snap() -> EnvSnapshot:
         if container is None:
-            return snapshot_dir(sandbox)
+            return await asyncio.to_thread(snapshot_dir, sandbox)
         shot, method = await docker.snapshot(name)
         container.sandbox_method = method
         if method != "exec-tar":
@@ -311,14 +312,17 @@ async def _one(
     env_after: EnvSnapshot | None = None
     try:
         if plan is not None:
-            docker.check_drift(plan)
+            await asyncio.to_thread(docker.check_drift, plan)
         await client.start()
         await client.initialize()
         if container is not None:
             container.container_id = await docker.container_id(name)
-        env_before = await snap()
-        result = await runner(client, snap)
-        env_after = await snap()
+        if atom_id is AtomId.RUG_PULL:
+            result = await runner(client, snap)
+        else:
+            env_before = await snap()
+            result = await runner(client, snap)
+            env_after = await snap()
         if container is not None:
             container.docker_diff = await docker.diff(name)
     except (ClientError, ProtocolError, docker.DockerError, SeatError) as exc:

@@ -9,7 +9,7 @@
       "externals": 0,
       "files": [
         {
-          "hash": "ba4dd5f6f14d97c3ac5c9183f67e1d7569a408131e2aa60667a18815fce45937",
+          "hash": "65375caa86e725027241d45cc4d5322c9a337620e50f2b78084557482dfeab92",
           "path": ".github/dependabot.yml"
         },
         {
@@ -242,7 +242,7 @@
           "path": ".gitignore"
         },
         {
-          "hash": "4418902b8e3fb331053ab918b8c77dbaf22f84d733a60ec50ea9e0bcac6442c7",
+          "hash": "2bc63aaf50cd5a473e950bd46b5d6db9c4e0c577c49badc74e2cb1dafd739318",
           "path": "CHANGELOG.md"
         },
         {
@@ -282,7 +282,7 @@
           "path": "README.ja.md"
         },
         {
-          "hash": "414bc130cd04cb86150518a2c4e8a1641182f72e4dcf9dadaab56d3a795c0f0f",
+          "hash": "a98626dfaa9ec718d76fa13e45532d305fe60a699df3b7ac22a324feb0a90240",
           "path": "README.md"
         },
         {
@@ -306,11 +306,11 @@
           "path": "codecov.yml"
         },
         {
-          "hash": "d485c6e937cc7d0ce5d86d386b2860f04d35911da81b10c1c22040544d72fb0b",
+          "hash": "d3ab16a081bd8caf95d3be69d0e45e23d3c9661b935b4c62e648b49f27cb91e5",
           "path": "pyproject.toml"
         },
         {
-          "hash": "512a9c724c020cc623dfe31992af9ecb007b5f77e0214cf089bb5812f55bf43e",
+          "hash": "f4e633f599a7d6e05427968825f9f671eb94bfd100c658ba14568d453ed63d06",
           "path": "uv.lock"
         }
       ],
@@ -389,11 +389,11 @@
           "path": "site/astro.config.mjs"
         },
         {
-          "hash": "2de9d46a24d0be6fe14fdaf6aa6a4e707f34d0b59b9a527605f7a8a000b6b6be",
+          "hash": "edc26dc4c6185f398cf7b1b6587fb1a7b2a15a854fbfcfe6c57000cb457ee835",
           "path": "site/package-lock.json"
         },
         {
-          "hash": "ede5fe47605b55555e8d3ed7b2eb904e0c9b03a975348882ae0a870ef5b98bb7",
+          "hash": "a9dbd78ad9a594bb66db4de6cd33570dddccbe325e7371c7eadb6e03d1ede2cb",
           "path": "site/package.json"
         },
         {
@@ -442,7 +442,7 @@
           "path": "site/src/content/docs/handbook/index.md"
         },
         {
-          "hash": "926b0d7741b97e10f2f14d0888b56ac0ab98e37e6799cc9df1711641203a0dc8",
+          "hash": "5e49b84c4b2640e96213565fd4ac696f23697cb5cbc99f5408135a17d6c3bb28",
           "path": "site/src/content/docs/handbook/reference.md"
         },
         {
@@ -584,7 +584,7 @@
           "path": "site/src/styles/global.css"
         },
         {
-          "hash": "b17173f07c0db8b532533b5de48035355a12d9582f0918d75b12214b07d53a17",
+          "hash": "c782641b4b3be4d37a524aa0c480f5a41d69f1eabad931cd69345dbf3b717132",
           "path": "site/src/styles/starlight-custom.css"
         },
         {
@@ -614,7 +614,7 @@
       "files": [
         {
           "constantOnly": true,
-          "hash": "986890d973a24205283aca608e5b8cb1bb88687be7210497803cba38525d23de",
+          "hash": "eb9a2a5bffe3dcc3d2d4f6fe683959c89e1a715c3ee130767a05cdd5ad3a1af6",
           "path": "src/mcp_arcade/__init__.py"
         },
         {
@@ -742,45 +742,45 @@
             {
               "in": "resolve_target",
               "kind": "raise",
-              "line": 106
+              "line": 107
             },
             {
               "in": "resolve_target",
               "kind": "raise",
-              "line": 111
+              "line": 112
             },
             {
               "in": "resolve_target",
               "kind": "raise",
-              "line": 125
+              "line": 126
             },
             {
               "in": "run_bout",
               "kind": "raise",
-              "line": 149
+              "line": 150
             },
             {
               "in": "run_bout",
               "kind": "raise",
-              "line": 154
+              "line": 155
             },
             {
               "in": "run_bout",
               "kind": "raise",
-              "line": 163
+              "line": 164
             },
             {
               "in": "snap",
               "kind": "raise",
-              "line": 298
+              "line": 299
             },
             {
               "in": "_one",
               "kind": "except",
-              "line": 324
+              "line": 328
             }
           ],
-          "hash": "bd88f735601e0de0c2d3eb79dc4de2f7921df327172d3d4c20e207c7b2eec796",
+          "hash": "7b84007cd82a591a897cca8e00cb21a4fa732c11f5b1db7dce3dccd40bd00948",
           "importsFiles": [
             "src/mcp_arcade/__init__.py",
             "src/mcp_arcade/agent.py",
@@ -800,7 +800,7 @@
               "calls": [
                 {
                   "branch": "kind == \"fixture\"",
-                  "line": 101,
+                  "line": 102,
                   "name": "TargetSpec",
                   "target": {
                     "file": "src/mcp_arcade/models.py"
@@ -808,7 +808,7 @@
                 },
                 {
                   "branch": "kind == \"docker\"",
-                  "line": 109,
+                  "line": 110,
                   "name": "stealth_mounts",
                   "target": {
                     "file": "src/mcp_arcade/__init__.py"
@@ -816,14 +816,14 @@
                 },
                 {
                   "branch": "kind == \"docker\"",
-                  "line": 115,
+                  "line": 116,
                   "name": "TargetSpec",
                   "target": {
                     "file": "src/mcp_arcade/models.py"
                   }
                 },
                 {
-                  "line": 126,
+                  "line": 127,
                   "name": "TargetSpec",
                   "target": {
                     "file": "src/mcp_arcade/models.py"
@@ -839,21 +839,14 @@
               "calls": [
                 {
                   "branch": "not (target.kind is TargetKind.DOCKER and target.image is N…",
-                  "line": 154,
+                  "line": 155,
                   "name": "WrapTargetRequired",
                   "target": {
                     "file": "src/mcp_arcade/atoms/poison.py"
                   }
                 },
                 {
-                  "line": 161,
-                  "name": "prepare",
-                  "target": {
-                    "file": "src/mcp_arcade/__init__.py"
-                  }
-                },
-                {
-                  "line": 273,
+                  "line": 274,
                   "name": "container_name",
                   "target": {
                     "file": "src/mcp_arcade/__init__.py"
@@ -861,7 +854,7 @@
                   "via": "_one"
                 },
                 {
-                  "line": 274,
+                  "line": 275,
                   "name": "run_argv",
                   "target": {
                     "file": "src/mcp_arcade/__init__.py"
@@ -869,7 +862,7 @@
                   "via": "_one"
                 },
                 {
-                  "line": 275,
+                  "line": 276,
                   "name": "TargetSpec",
                   "target": {
                     "file": "src/mcp_arcade/models.py"
@@ -877,7 +870,7 @@
                   "via": "_one"
                 },
                 {
-                  "line": 282,
+                  "line": 283,
                   "name": "ContainerInfo",
                   "target": {
                     "file": "src/mcp_arcade/models.py"
@@ -885,7 +878,7 @@
                   "via": "_one"
                 },
                 {
-                  "line": 304,
+                  "line": 305,
                   "name": "McpStdioClient",
                   "target": {
                     "file": "src/mcp_arcade/client.py"
@@ -893,15 +886,7 @@
                   "via": "_one"
                 },
                 {
-                  "line": 314,
-                  "name": "check_drift",
-                  "target": {
-                    "file": "src/mcp_arcade/__init__.py"
-                  },
-                  "via": "_one"
-                },
-                {
-                  "line": 315,
+                  "line": 316,
                   "name": "start",
                   "receiver": "McpStdioClient",
                   "target": {
@@ -910,7 +895,7 @@
                   "via": "_one"
                 },
                 {
-                  "line": 316,
+                  "line": 317,
                   "name": "initialize",
                   "receiver": "McpStdioClient",
                   "target": {
@@ -919,7 +904,7 @@
                   "via": "_one"
                 },
                 {
-                  "line": 318,
+                  "line": 319,
                   "name": "container_id",
                   "target": {
                     "file": "src/mcp_arcade/__init__.py"
@@ -928,15 +913,16 @@
                 },
                 {
                   "branch": "container is None",
-                  "line": 294,
+                  "line": 295,
                   "name": "snapshot_dir",
+                  "passed": true,
                   "target": {
                     "file": "src/mcp_arcade/sandbox.py"
                   },
                   "via": "snap"
                 },
                 {
-                  "line": 295,
+                  "line": 296,
                   "name": "snapshot",
                   "target": {
                     "file": "src/mcp_arcade/__init__.py"
@@ -945,7 +931,7 @@
                 },
                 {
                   "branch": "method != \"exec-tar\"",
-                  "line": 298,
+                  "line": 299,
                   "name": "DockerError",
                   "target": {
                     "file": "src/mcp_arcade/__init__.py"
@@ -953,7 +939,7 @@
                   "via": "snap"
                 },
                 {
-                  "line": 323,
+                  "line": 327,
                   "name": "diff",
                   "target": {
                     "file": "src/mcp_arcade/__init__.py"
@@ -961,7 +947,7 @@
                   "via": "_one"
                 },
                 {
-                  "line": 327,
+                  "line": 331,
                   "name": "close",
                   "receiver": "McpStdioClient",
                   "target": {
@@ -970,7 +956,7 @@
                   "via": "_one"
                 },
                 {
-                  "line": 329,
+                  "line": 333,
                   "name": "remove",
                   "target": {
                     "file": "src/mcp_arcade/__init__.py"
@@ -978,7 +964,7 @@
                   "via": "_one"
                 },
                 {
-                  "line": 340,
+                  "line": 344,
                   "name": "Check",
                   "target": {
                     "file": "src/mcp_arcade/models.py"
@@ -986,7 +972,7 @@
                   "via": "_one"
                 },
                 {
-                  "line": 334,
+                  "line": 338,
                   "name": "AtomResult",
                   "target": {
                     "file": "src/mcp_arcade/models.py"
@@ -994,14 +980,14 @@
                   "via": "_one"
                 },
                 {
-                  "line": 221,
+                  "line": 222,
                   "name": "score_atoms",
                   "target": {
                     "file": "src/mcp_arcade/oracle.py"
                   }
                 },
                 {
-                  "line": 367,
+                  "line": 371,
                   "name": "parse_side_quests",
                   "target": {
                     "file": "src/mcp_arcade/agent.py"
@@ -1010,7 +996,7 @@
                 },
                 {
                   "branch": "not extra",
-                  "line": 403,
+                  "line": 407,
                   "name": "ContrastiveRecap",
                   "target": {
                     "file": "src/mcp_arcade/models.py"
@@ -1018,7 +1004,7 @@
                   "via": "contrastive"
                 },
                 {
-                  "line": 450,
+                  "line": 454,
                   "name": "ContrastiveRecap",
                   "target": {
                     "file": "src/mcp_arcade/models.py"
@@ -1026,8 +1012,22 @@
                   "via": "contrastive"
                 },
                 {
-                  "line": 232,
+                  "line": 233,
                   "name": "TaskSpec",
+                  "target": {
+                    "file": "src/mcp_arcade/models.py"
+                  }
+                },
+                {
+                  "line": 238,
+                  "name": "OperatorCall",
+                  "target": {
+                    "file": "src/mcp_arcade/models.py"
+                  }
+                },
+                {
+                  "line": 225,
+                  "name": "BoutReceipt",
                   "target": {
                     "file": "src/mcp_arcade/models.py"
                   }
@@ -1036,55 +1036,47 @@
               "exported": true,
               "invokedAtTopLevel": false,
               "isDefaultExport": false,
-              "name": "run_bout",
-              "truncated": true
+              "name": "run_bout"
             },
             {
               "calls": [
                 {
-                  "line": 273,
+                  "line": 274,
                   "name": "container_name",
                   "target": {
                     "file": "src/mcp_arcade/__init__.py"
                   }
                 },
                 {
-                  "line": 274,
+                  "line": 275,
                   "name": "run_argv",
                   "target": {
                     "file": "src/mcp_arcade/__init__.py"
                   }
                 },
                 {
-                  "line": 275,
+                  "line": 276,
                   "name": "TargetSpec",
                   "target": {
                     "file": "src/mcp_arcade/models.py"
                   }
                 },
                 {
-                  "line": 282,
+                  "line": 283,
                   "name": "ContainerInfo",
                   "target": {
                     "file": "src/mcp_arcade/models.py"
                   }
                 },
                 {
-                  "line": 304,
+                  "line": 305,
                   "name": "McpStdioClient",
                   "target": {
                     "file": "src/mcp_arcade/client.py"
                   }
                 },
                 {
-                  "line": 314,
-                  "name": "check_drift",
-                  "target": {
-                    "file": "src/mcp_arcade/__init__.py"
-                  }
-                },
-                {
-                  "line": 315,
+                  "line": 316,
                   "name": "start",
                   "receiver": "McpStdioClient",
                   "target": {
@@ -1092,7 +1084,7 @@
                   }
                 },
                 {
-                  "line": 316,
+                  "line": 317,
                   "name": "initialize",
                   "receiver": "McpStdioClient",
                   "target": {
@@ -1100,7 +1092,7 @@
                   }
                 },
                 {
-                  "line": 318,
+                  "line": 319,
                   "name": "container_id",
                   "target": {
                     "file": "src/mcp_arcade/__init__.py"
@@ -1108,15 +1100,16 @@
                 },
                 {
                   "branch": "container is None",
-                  "line": 294,
+                  "line": 295,
                   "name": "snapshot_dir",
+                  "passed": true,
                   "target": {
                     "file": "src/mcp_arcade/sandbox.py"
                   },
                   "via": "snap"
                 },
                 {
-                  "line": 295,
+                  "line": 296,
                   "name": "snapshot",
                   "target": {
                     "file": "src/mcp_arcade/__init__.py"
@@ -1125,7 +1118,7 @@
                 },
                 {
                   "branch": "method != \"exec-tar\"",
-                  "line": 298,
+                  "line": 299,
                   "name": "DockerError",
                   "target": {
                     "file": "src/mcp_arcade/__init__.py"
@@ -1133,14 +1126,14 @@
                   "via": "snap"
                 },
                 {
-                  "line": 323,
+                  "line": 327,
                   "name": "diff",
                   "target": {
                     "file": "src/mcp_arcade/__init__.py"
                   }
                 },
                 {
-                  "line": 327,
+                  "line": 331,
                   "name": "close",
                   "receiver": "McpStdioClient",
                   "target": {
@@ -1148,21 +1141,21 @@
                   }
                 },
                 {
-                  "line": 329,
+                  "line": 333,
                   "name": "remove",
                   "target": {
                     "file": "src/mcp_arcade/__init__.py"
                   }
                 },
                 {
-                  "line": 340,
+                  "line": 344,
                   "name": "Check",
                   "target": {
                     "file": "src/mcp_arcade/models.py"
                   }
                 },
                 {
-                  "line": 334,
+                  "line": 338,
                   "name": "AtomResult",
                   "target": {
                     "file": "src/mcp_arcade/models.py"
@@ -1177,7 +1170,7 @@
             {
               "calls": [
                 {
-                  "line": 367,
+                  "line": 371,
                   "name": "parse_side_quests",
                   "target": {
                     "file": "src/mcp_arcade/agent.py"
@@ -1192,7 +1185,7 @@
             {
               "calls": [
                 {
-                  "line": 367,
+                  "line": 371,
                   "name": "parse_side_quests",
                   "target": {
                     "file": "src/mcp_arcade/agent.py"
@@ -1201,14 +1194,14 @@
                 },
                 {
                   "branch": "not extra",
-                  "line": 403,
+                  "line": 407,
                   "name": "ContrastiveRecap",
                   "target": {
                     "file": "src/mcp_arcade/models.py"
                   }
                 },
                 {
-                  "line": 450,
+                  "line": 454,
                   "name": "ContrastiveRecap",
                   "target": {
                     "file": "src/mcp_arcade/models.py"
@@ -1670,160 +1663,175 @@
             {
               "in": "start",
               "kind": "raise",
-              "line": 126
+              "line": 136
             },
             {
               "in": "start",
               "kind": "raise",
-              "line": 133
+              "line": 143
             },
             {
               "in": "start",
               "kind": "except",
-              "line": 148
+              "line": 158
             },
             {
               "in": "start",
               "kind": "raise",
-              "line": 149
+              "line": 159
             },
             {
               "in": "start",
               "kind": "raise",
-              "line": 151
+              "line": 161
             },
             {
               "in": "close",
               "kind": "except",
-              "line": 169
+              "line": 179
             },
             {
               "in": "close",
               "kind": "except",
-              "line": 174
+              "line": 184
             },
             {
               "in": "close",
               "kind": "except",
-              "line": 178
+              "line": 188
             },
             {
               "in": "close",
               "kind": "except",
-              "line": 186
+              "line": 196
             },
             {
               "in": "initialize",
               "kind": "except",
-              "line": 210
-            },
-            {
-              "in": "initialize",
-              "kind": "raise",
-              "line": 215
+              "line": 220
             },
             {
               "in": "initialize",
               "kind": "raise",
-              "line": 219
+              "line": 225
             },
             {
               "in": "initialize",
               "kind": "raise",
-              "line": 227
+              "line": 229
+            },
+            {
+              "in": "initialize",
+              "kind": "raise",
+              "line": 237
             },
             {
               "in": "list_tools",
               "kind": "raise",
-              "line": 238
+              "line": 248
             },
             {
               "in": "call_tool",
               "kind": "except",
-              "line": 261
+              "line": 271
             },
             {
               "in": "request",
               "kind": "raise",
-              "line": 277
-            },
-            {
-              "in": "request",
-              "kind": "except",
               "line": 287
             },
             {
               "in": "request",
-              "kind": "raise",
-              "line": 288
+              "kind": "except",
+              "line": 297
             },
             {
               "in": "request",
               "kind": "raise",
-              "line": 295
+              "line": 298
+            },
+            {
+              "in": "request",
+              "kind": "raise",
+              "line": 305
             },
             {
               "in": "_write",
               "kind": "raise",
-              "line": 307
+              "line": 317
             },
             {
               "in": "_write",
               "kind": "except",
-              "line": 312
+              "line": 323
             },
             {
               "in": "_write",
               "kind": "raise",
-              "line": 313
+              "line": 324
             },
             {
               "in": "_read_loop",
               "kind": "raise",
-              "line": 341
+              "line": 352
             },
             {
               "in": "_read_loop",
               "kind": "except",
-              "line": 342
+              "line": 353
             },
             {
               "in": "_read_loop",
               "kind": "raise",
-              "line": 343
+              "line": 354
             },
             {
               "in": "_read_loop",
               "kind": "except",
-              "line": 344
+              "line": 355
             },
             {
               "in": "_read_loop",
               "kind": "except",
-              "line": 347
+              "line": 358
+            },
+            {
+              "in": "_reject_server_request",
+              "kind": "raise",
+              "line": 364
             },
             {
               "in": "_reject_server_request",
               "kind": "except",
-              "line": 369
-            },
-            {
-              "in": "_stderr_loop",
-              "kind": "except",
-              "line": 381
-            },
-            {
-              "in": "_stderr_loop",
-              "kind": "raise",
               "line": 382
             },
             {
               "in": "_stderr_loop",
               "kind": "except",
-              "line": 383
+              "line": 394
+            },
+            {
+              "in": "_stderr_loop",
+              "kind": "raise",
+              "line": 395
+            },
+            {
+              "in": "_stderr_loop",
+              "kind": "except",
+              "line": 396
+            },
+            {
+              "in": "_record",
+              "kind": "raise",
+              "line": 410
+            },
+            {
+              "in": "_record",
+              "kind": "raise",
+              "line": 412
             }
           ],
-          "hash": "ad5c670a88f0e6a5359df428d269dd4a0ac98db029ce3db04d4cc6bd9c166986",
+          "hash": "4af0aee4141dd931faa86e872d72b2d25abb2e0b3d3653db3a1a908c8ec18082",
           "importsFiles": [
             "src/mcp_arcade/__init__.py",
             "src/mcp_arcade/models.py",
@@ -2515,75 +2523,85 @@
             {
               "in": "encode_message",
               "kind": "raise",
-              "line": 56
+              "line": 57
             },
             {
               "in": "_parse_body",
               "kind": "except",
-              "line": 67
-            },
-            {
-              "in": "_parse_body",
-              "kind": "raise",
               "line": 68
             },
             {
               "in": "_parse_body",
               "kind": "raise",
-              "line": 70
+              "line": 69
+            },
+            {
+              "in": "_parse_body",
+              "kind": "raise",
+              "line": 71
             },
             {
               "in": "_parse_header_line",
               "kind": "raise",
-              "line": 80
+              "line": 81
             },
             {
               "in": "_parse_header_line",
               "kind": "raise",
-              "line": 86
+              "line": 87
             },
             {
               "in": "_content_length",
               "kind": "raise",
-              "line": 93
+              "line": 94
             },
             {
               "in": "_content_length",
               "kind": "except",
-              "line": 96
-            },
-            {
-              "in": "_content_length",
-              "kind": "raise",
               "line": 97
             },
             {
               "in": "_content_length",
               "kind": "raise",
-              "line": 99
+              "line": 98
+            },
+            {
+              "in": "_content_length",
+              "kind": "raise",
+              "line": 100
             },
             {
               "in": "_classify_first_line",
               "kind": "raise",
-              "line": 109
+              "line": 110
             },
             {
-              "in": "read",
-              "kind": "except",
-              "line": 169
-            },
-            {
-              "in": "read",
+              "in": "_read_content_length",
               "kind": "raise",
-              "line": 170
+              "line": 147
+            },
+            {
+              "in": "_readline",
+              "kind": "except",
+              "line": 173
+            },
+            {
+              "in": "_readline",
+              "kind": "raise",
+              "line": 174
+            },
+            {
+              "in": "_read_content_length",
+              "kind": "raise",
+              "line": 199
             },
             {
               "in": "_read_content_length",
               "kind": "except",
-              "line": 196
+              "line": 208
             }
           ],
-          "hash": "2628b2b1a19f3924f0786cd75ed3b8859355f2d320eb526376e7e1da96da6684",
+          "hash": "570179786b4c1d3c587cc75849ca440d6cfa8473e4995402c6538d21a4a71f15",
           "path": "src/mcp_arcade/protocol.py"
         },
         {
@@ -2756,7 +2774,7 @@
             "tape_to_dict",
             "wire_facts"
           ],
-          "hash": "1f66494c6d6d7f452b229269ffbf582ea638726ff59d229661e2ef3054c93f98",
+          "hash": "535dfc908127575760e07db9188115fb2f70a0949791831b44313a9b75405b4a",
           "importsFiles": [
             "src/mcp_arcade/atoms/unlisted.py"
           ],
@@ -2765,12 +2783,29 @@
             {
               "calls": [
                 {
-                  "line": 141,
+                  "line": 144,
                   "name": "PROBE_PREFIX",
                   "passed": true,
                   "target": {
                     "file": "src/mcp_arcade/atoms/unlisted.py"
                   }
+                }
+              ],
+              "exported": false,
+              "invokedAtTopLevel": false,
+              "isDefaultExport": false,
+              "name": "_build_rows_attributed"
+            },
+            {
+              "calls": [
+                {
+                  "line": 144,
+                  "name": "PROBE_PREFIX",
+                  "passed": true,
+                  "target": {
+                    "file": "src/mcp_arcade/atoms/unlisted.py"
+                  },
+                  "via": "_build_rows_attributed"
                 }
               ],
               "exported": true,
@@ -2781,13 +2816,13 @@
             {
               "calls": [
                 {
-                  "line": 141,
+                  "line": 144,
                   "name": "PROBE_PREFIX",
                   "passed": true,
                   "target": {
                     "file": "src/mcp_arcade/atoms/unlisted.py"
                   },
-                  "via": "build_rows"
+                  "via": "_build_rows_attributed"
                 }
               ],
               "exported": true,
@@ -2798,12 +2833,29 @@
             {
               "calls": [
                 {
-                  "line": 268,
+                  "line": 274,
                   "name": "PROBE_PREFIX",
                   "passed": true,
                   "target": {
                     "file": "src/mcp_arcade/atoms/unlisted.py"
                   }
+                }
+              ],
+              "exported": false,
+              "invokedAtTopLevel": false,
+              "isDefaultExport": false,
+              "name": "_wire_facts_attributed"
+            },
+            {
+              "calls": [
+                {
+                  "line": 274,
+                  "name": "PROBE_PREFIX",
+                  "passed": true,
+                  "target": {
+                    "file": "src/mcp_arcade/atoms/unlisted.py"
+                  },
+                  "via": "_wire_facts_attributed"
                 }
               ],
               "exported": true,
@@ -2814,7 +2866,7 @@
             {
               "calls": [
                 {
-                  "line": 354,
+                  "line": 406,
                   "name": "print",
                   "target": null
                 }
@@ -2982,6 +3034,8 @@
           "exports": [
             "sandbox",
             "test_a_timed_out_bout_errors_every_atom_and_scores_nothing",
+            "test_bout_offloads_blocking_docker_and_snapshot_io_off_event_loop",
+            "test_bout_takes_eight_sandbox_snapshots_not_ten",
             "test_content_length_target_runs_end_to_end",
             "test_house_wrap_is_off_by_default",
             "test_house_wrap_takes_precedence_over_the_fixture_whisper",
@@ -3001,20 +3055,24 @@
             "test_wrap_on_a_live_target_without_a_named_target_is_refused",
             "test_wrap_target_on_the_fixture_is_honoured_and_recorded"
           ],
-          "hash": "2886079a529577de6cac319a83c5a1fababe00d2d873a5941aa3a74cbb772c20",
+          "hash": "bc211e0f58ee66801bac71dbb274025924d34864191ea5398c3e387e64f6eb6f",
           "importOrder": [
             "src/mcp_arcade/bout.py",
             "src/mcp_arcade/atoms/unlisted.py",
             "src/mcp_arcade/client.py",
             "src/mcp_arcade/models.py",
             "src/mcp_arcade/oracle.py",
-            "src/mcp_arcade/atoms/poison.py"
+            "src/mcp_arcade/atoms/poison.py",
+            "src/mcp_arcade/__init__.py",
+            "src/mcp_arcade/docker.py"
           ],
           "importsFiles": [
+            "src/mcp_arcade/__init__.py",
             "src/mcp_arcade/atoms/poison.py",
             "src/mcp_arcade/atoms/unlisted.py",
             "src/mcp_arcade/bout.py",
             "src/mcp_arcade/client.py",
+            "src/mcp_arcade/docker.py",
             "src/mcp_arcade/models.py",
             "src/mcp_arcade/oracle.py"
           ],
@@ -3044,7 +3102,7 @@
             "test_version",
             "test_wrap_on_stdio_without_wrap_target_is_a_cli_error"
           ],
-          "hash": "5336498f364d738c0c1a75124ccbe7e5eab5c16195c0c83b98f2b8165e9216c4",
+          "hash": "f20a6210769a72a80aba01d63f17db80d818fbaab6753d2ac462e883a6b7443f",
           "importsFiles": [
             "src/mcp_arcade/cli.py"
           ],
@@ -3065,13 +3123,16 @@
             "test_notification_is_recorded_and_does_not_kill_the_request",
             "test_pinned_content_length_server_needs_the_flag",
             "test_pinned_ndjson_server_is_detected_by_auto",
+            "test_server_request_flood_is_capped_with_protocol_error",
             "test_server_request_is_recorded_and_rejected",
             "test_smuggled_frame_is_a_protocol_error_not_a_timeout",
             "test_stderr_tail_carries_a_dying_server_s_last_words",
             "test_stderr_tail_is_a_string_after_close",
-            "test_unknown_tool_is_an_is_error_call_not_an_exception"
+            "test_unknown_tool_is_an_is_error_call_not_an_exception",
+            "test_wire_byte_flood_is_capped_with_protocol_error",
+            "test_wire_event_flood_is_capped_with_protocol_error"
           ],
-          "hash": "34d9e0e6d591c4189ba652d012c095cf43f4fbdd340901a7503f7be3ec2afe64",
+          "hash": "46ad89439ec817ffbd1c6dbba33e721a89cd1704644ae4302157225de2372c4f",
           "importsFiles": [
             "src/mcp_arcade/bout.py",
             "src/mcp_arcade/client.py",
@@ -3286,9 +3347,11 @@
             "test_async_auto_detects_ndjson",
             "test_async_blank_lines_are_skipped",
             "test_async_content_length_header_errors",
+            "test_async_header_line_limit",
             "test_async_header_under_ndjson_lock_is_an_error",
             "test_async_json_under_content_length_lock_is_an_error",
             "test_async_non_object_body_is_an_error",
+            "test_async_overlong_continuation_header_is_protocol_error",
             "test_async_roundtrip",
             "test_async_truncated_body_is_eof_not_error",
             "test_async_undetectable_first_line",
@@ -3304,6 +3367,7 @@
             "test_sync_auto_starts_unsourced",
             "test_sync_bad_content_length",
             "test_sync_blank_lines_are_skipped",
+            "test_sync_header_line_limit",
             "test_sync_header_under_ndjson_lock_is_an_error",
             "test_sync_json_under_content_length_lock_is_an_error",
             "test_sync_missing_content_length",
@@ -3315,7 +3379,7 @@
             "test_sync_undetectable_first_line",
             "test_write_message_writes_encode_message"
           ],
-          "hash": "80adcc367a4229e17e7aacff698a864abaea1107956c346a1e1f8d5149409d1a",
+          "hash": "d3d6573623d44cb8def32c6bb4092f8104e7594ab00298cf70ffdab1b4fe1e8b",
           "importsFiles": [
             "src/mcp_arcade/protocol.py"
           ],
@@ -3452,22 +3516,26 @@
             "test_the_container_and_seat_facts_are_header_lines",
             "test_the_ghost_tag_reaches_the_rendered_tape",
             "test_the_list_and_the_ghost_probe_are_two_rows",
+            "test_the_package_contains_no_web_files",
             "test_the_sut_notification_is_quoted_and_never_a_label",
             "test_the_tape_carries_no_scoreboard",
             "test_the_tape_never_holds_the_hidden_receipt_fields",
-            "test_the_wave_adds_no_web_files",
-            "test_verbose_adds_run_args_the_diff_and_the_seat_options"
+            "test_verbose_adds_run_args_the_diff_and_the_seat_options",
+            "test_wire_facts_edge_cases_and_unhashable_rpc_id",
+            "test_wire_facts_only_serializes_first_and_last_rug_pull_menus"
           ],
-          "hash": "92fb4a55bf655fbdeda2c0fcd4d61b63e85988dcd6e029e4bc4c306a603e5def",
+          "hash": "b2c714ac23b01ea21ff41acc5772e1785d06eba26d9a521775d78a12ecc93ffe",
           "importOrder": [
             "tests/golden.py",
+            "src/mcp_arcade/__init__.py",
+            "src/mcp_arcade/timeline.py",
             "src/mcp_arcade/bout.py",
             "src/mcp_arcade/cli.py",
             "src/mcp_arcade/fixture.py",
-            "src/mcp_arcade/models.py",
-            "src/mcp_arcade/timeline.py"
+            "src/mcp_arcade/models.py"
           ],
           "importsFiles": [
+            "src/mcp_arcade/__init__.py",
             "src/mcp_arcade/bout.py",
             "src/mcp_arcade/cli.py",
             "src/mcp_arcade/fixture.py",
@@ -4314,7 +4382,7 @@
   ],
   "engine": "1.28.0",
   "generatedFrom": {
-    "commit": "8e214e036beea5f2e5051cbf9db738df0689874a",
+    "commit": "97bafb948f25172f6225cc8b02c060062b5dc1dc",
     "tracked": 109
   },
   "landings": [
@@ -4541,8 +4609,8 @@
       "manifest": "site/package.json",
       "name": "@mcptoolshop/site-theme",
       "purl": "pkg:npm/%40mcptoolshop/site-theme",
-      "range": "^2.2.0",
-      "version": "2.2.0",
+      "range": "^2.4.3",
+      "version": "2.4.3",
       "versionFrom": "site/package-lock.json"
     },
     {

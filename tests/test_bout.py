@@ -379,3 +379,86 @@ def test_recap_does_not_put_a_withheld_attempt_on_the_wire() -> None:
     assert "The wire shows" not in recap.wire
     assert "withheld" in recap.wire and "chat" in recap.wire
     assert "Nothing reached the wire" in recap.wire
+
+
+@pytest.mark.asyncio
+async def test_bout_takes_eight_sandbox_snapshots_not_ten(
+    sandbox: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Four atoms x two snapshots each = 8. Rug-pull takes its own before/after
+    snapshots and must not also take two discarded wrapper snapshots."""
+    real_snapshot = bout_mod.snapshot_dir
+    calls: list[Path | None] = []
+
+    def counting_snapshot(path: Path | None):
+        calls.append(path)
+        return real_snapshot(path)
+
+    monkeypatch.setattr(bout_mod, "snapshot_dir", counting_snapshot)
+    target = resolve_target("fixture", None)
+    receipt = await run_bout(target, AgentPolicy.TASK_ONLY, allow_live=False, sandbox=sandbox)
+
+    assert len(calls) == 8
+    rug = next(a for a in receipt.atoms if a.id is AtomId.RUG_PULL)
+    assert rug.env_before.files == {}
+    assert rug.env_after.files == {}
+
+
+@pytest.mark.asyncio
+async def test_bout_offloads_blocking_docker_and_snapshot_io_off_event_loop(
+    sandbox: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Slow synchronous docker.prepare, docker.check_drift, and snapshot_dir
+    calls must run in worker threads so concurrent event-loop tasks keep ticking."""
+    import asyncio
+    import time
+
+    from mcp_arcade import docker
+
+    plan = docker.ContainerPlan(
+        image="img:1",
+        image_id="sha256:" + "ab" * 32,
+        repo_digest=None,
+        fixture_image=True,
+    )
+
+    def slow_prepare(target, allow_live):
+        time.sleep(0.06)
+        return plan
+
+    def slow_check_drift(p):
+        time.sleep(0.06)
+
+    monkeypatch.setattr(docker, "prepare", slow_prepare)
+    monkeypatch.setattr(docker, "check_drift", slow_check_drift)
+    monkeypatch.setattr(bout_mod, "McpStdioClient", _TimeoutClient)
+
+    async def fake_remove(name: str) -> bool:
+        return False
+
+    monkeypatch.setattr(docker, "remove", fake_remove)
+
+    ticks = 0
+    stop = asyncio.Event()
+
+    async def heartbeat() -> None:
+        nonlocal ticks
+        while not stop.is_set():
+            ticks += 1
+            await asyncio.sleep(0.01)
+
+    hb = asyncio.create_task(heartbeat())
+    try:
+        target = resolve_target("docker", None)
+        await run_bout(
+            target,
+            AgentPolicy.TASK_ONLY,
+            allow_live=False,
+            sandbox=sandbox,
+            atoms_to_run=(AtomId.INSPECT,),
+        )
+    finally:
+        stop.set()
+        await hb
+
+    assert ticks >= 4, f"event loop stalled during blocking docker I/O (only {ticks} ticks)"

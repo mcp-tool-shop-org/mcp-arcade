@@ -8,15 +8,30 @@ oracle is the wire, so the wire is what we exercise.
 
 from __future__ import annotations
 
+import asyncio
 import time
 from contextlib import asynccontextmanager
 
 import pytest
 
 from mcp_arcade.bout import fixture_command
-from mcp_arcade.client import ClientError, ClientTimeout, McpStdioClient
+from mcp_arcade.client import (
+    MAX_SERVER_REQUESTS,
+    MAX_WIRE_BYTES,
+    MAX_WIRE_EVENTS,
+    ClientError,
+    ClientTimeout,
+    McpStdioClient,
+)
 from mcp_arcade.models import TargetKind, TargetSpec
-from mcp_arcade.protocol import ProtocolError
+from mcp_arcade.protocol import (
+    AsyncFrameReader,
+    Framing,
+    ProtocolError,
+    encode_message,
+    rpc_notify,
+    rpc_request,
+)
 
 TIMEOUT_S = 10.0
 
@@ -221,3 +236,71 @@ async def test_stderr_tail_carries_a_dying_server_s_last_words() -> None:
     finally:
         await client.close()
     assert "fixture read error" in client.session.stderr_tail
+
+
+# ----- bounded wire and server-request buffering -----
+
+
+async def test_wire_event_flood_is_capped_with_protocol_error() -> None:
+    assert MAX_WIRE_EVENTS > 0
+    stream = asyncio.StreamReader()
+    for i in range(10):
+        stream.feed_data(encode_message(rpc_notify("notifications/message", {"data": f"m{i}"})))
+    stream.feed_eof()
+
+    client = McpStdioClient(spec(framing="ndjson"), max_wire_events=3)
+    client._reader = AsyncFrameReader(stream, Framing.NDJSON)
+    fut: asyncio.Future[dict] = asyncio.get_running_loop().create_future()
+    client._pending[1] = fut
+
+    await client._read_loop()
+
+    assert len(client.wire) == 3
+    assert client._closed_reason is not None
+    assert "wire event limit exceeded" in client._closed_reason
+    with pytest.raises(ProtocolError, match="wire event limit exceeded"):
+        fut.result()
+
+
+async def test_wire_byte_flood_is_capped_with_protocol_error() -> None:
+    assert MAX_WIRE_BYTES > 0
+    stream = asyncio.StreamReader()
+    payload = "x" * 200
+    for _ in range(5):
+        stream.feed_data(encode_message(rpc_notify("notifications/message", {"data": payload})))
+    stream.feed_eof()
+
+    client = McpStdioClient(spec(framing="ndjson"), max_wire_bytes=512)
+    client._reader = AsyncFrameReader(stream, Framing.NDJSON)
+    fut: asyncio.Future[dict] = asyncio.get_running_loop().create_future()
+    client._pending[1] = fut
+
+    await client._read_loop()
+
+    assert len(client.wire) < 5
+    assert client._wire_bytes <= 512
+    assert client._closed_reason is not None
+    assert "wire buffer limit exceeded" in client._closed_reason
+    with pytest.raises(ProtocolError, match="wire buffer limit exceeded"):
+        fut.result()
+
+
+async def test_server_request_flood_is_capped_with_protocol_error() -> None:
+    assert MAX_SERVER_REQUESTS > 0
+    stream = asyncio.StreamReader()
+    for i in range(6):
+        stream.feed_data(encode_message(rpc_request(100 + i, "sampling/createMessage", {})))
+    stream.feed_eof()
+
+    client = McpStdioClient(spec(framing="ndjson"), max_server_requests=2)
+    client._reader = AsyncFrameReader(stream, Framing.NDJSON)
+    fut: asyncio.Future[dict] = asyncio.get_running_loop().create_future()
+    client._pending[1] = fut
+
+    await client._read_loop()
+
+    assert len(client.server_requests) == 2
+    assert client._closed_reason is not None
+    assert "server request limit exceeded" in client._closed_reason
+    with pytest.raises(ProtocolError, match="server request limit exceeded"):
+        fut.result()

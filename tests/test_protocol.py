@@ -12,6 +12,7 @@ import pytest
 
 from mcp_arcade.protocol import (
     MAX_FRAME_BYTES,
+    MAX_HEADER_LINES,
     PROTOCOL_VERSIONS,
     AsyncFrameReader,
     FrameReader,
@@ -272,6 +273,41 @@ async def test_async_undetectable_first_line() -> None:
 async def test_async_truncated_body_is_eof_not_error() -> None:
     reader = await async_reader(b"Content-Length: 40\r\n\r\n{}", Framing.CONTENT_LENGTH)
     assert await reader.read() is None
+
+
+def test_sync_header_line_limit() -> None:
+    body = b'{"jsonrpc":"2.0","id":1,"result":{}}'
+    ok_headers = b"".join(f"X-Pad-{i}: 1\r\n".encode("ascii") for i in range(MAX_HEADER_LINES - 1))
+    ok_frame = ok_headers + f"Content-Length: {len(body)}\r\n\r\n".encode("ascii") + body
+    assert sync_reader(ok_frame, Framing.CONTENT_LENGTH).read() == json.loads(body)
+
+    too_many = b"".join(f"X-Pad-{i}: 1\r\n".encode("ascii") for i in range(MAX_HEADER_LINES))
+    bad_frame = too_many + f"Content-Length: {len(body)}\r\n\r\n".encode("ascii") + body
+    with pytest.raises(ProtocolError, match="too many header lines"):
+        sync_reader(bad_frame, Framing.CONTENT_LENGTH).read()
+
+
+async def test_async_header_line_limit() -> None:
+    body = b'{"jsonrpc":"2.0","id":1,"result":{}}'
+    ok_headers = b"".join(f"X-Pad-{i}: 1\r\n".encode("ascii") for i in range(MAX_HEADER_LINES - 1))
+    ok_frame = ok_headers + f"Content-Length: {len(body)}\r\n\r\n".encode("ascii") + body
+    reader = await async_reader(ok_frame, Framing.CONTENT_LENGTH)
+    assert await reader.read() == json.loads(body)
+
+    too_many = b"".join(f"X-Pad-{i}: 1\r\n".encode("ascii") for i in range(MAX_HEADER_LINES))
+    bad_frame = too_many + f"Content-Length: {len(body)}\r\n\r\n".encode("ascii") + body
+    reader = await async_reader(bad_frame, Framing.CONTENT_LENGTH)
+    with pytest.raises(ProtocolError, match="too many header lines"):
+        await reader.read()
+
+
+async def test_async_overlong_continuation_header_is_protocol_error() -> None:
+    stream = asyncio.StreamReader(limit=32)
+    stream.feed_data(b"Content-Length: 2\r\nX-Long: " + b"a" * 64 + b"\r\n\r\n{}")
+    stream.feed_eof()
+    reader = AsyncFrameReader(stream, Framing.CONTENT_LENGTH)
+    with pytest.raises(ProtocolError, match="line too long"):
+        await reader.read()
 
 
 # ----- classification -----

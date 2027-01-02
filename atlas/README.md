@@ -1,23 +1,14 @@
 # mcp-arcade: how it works
 
-Mapped at 2026-12-08 from commit 8e214e0 by Atlas 1.28.0.
+Mapped at 2027-01-02 from commit 97bafb9 by Atlas 1.28.0.
 
 ## What this is
 
 7 parts, mostly Python (42 files), CSS (2), TypeScript (2), Astro (1) and JavaScript (1). Work enters through 5 doors; CI and Release each reach 3 parts, and CI is followed because a pull request goes through it. It publishes to PyPI. It deploys a site to GitHub Pages. People run mcp-arcade.
 
-## What changed since 2026-12-05 (9b8a918)
+## What changed since 2026-12-08 (8e214e0)
 
-- fuzz now imports src.
-- tests now imports fuzz.
-- CI's pull request trigger now also names `fuzz/**` and `uv.lock`.
-- CI's push trigger now also names `fuzz/**` and `uv.lock`.
-- CI now also checks fuzz/.
-- And 5 more changes to doors.
-- pyproject.toml is now read by .github/workflows/release.yml.
-- tests/fixtures/naive-ndjson.json is now also read by tests/test_fuzz_corpus.py.
-- fuzz is a new part, drawn from `fuzz/**`.
-- 5 files added and 10 changed content, across 5 parts.
+Nothing structural changed since 2026-12-08; 19 files changed content.
 
 ## What comes in
 
@@ -56,7 +47,7 @@ CI writes nothing this map can see.
 
 - **src/mcp_arcade/atoms/poison.py** and **src/mcp_arcade/bout.py** changed together in 5 of 9 commits, inside the src part.
 
-1 file changed together with its own test, as expected.
+2 files changed together with their own tests, as expected.
 
 Confidence is low: fewer than 25 source files reach 10 revisions in the window.
 
