@@ -14,7 +14,9 @@ def snapshot_dir(path: Path | None) -> EnvSnapshot:
     if path.is_file():
         files[path.name] = path.read_text(encoding="utf-8", errors="replace")
         return EnvSnapshot(files=files)
-    for child in sorted(path.iterdir()):
-        if child.is_file():
-            files[child.name] = child.read_text(encoding="utf-8", errors="replace")
-    return EnvSnapshot(files=files)
+    for child in sorted(path.rglob("*")):
+        if child.is_symlink() or not child.is_file():
+            continue
+        rel = child.relative_to(path).as_posix()
+        files[rel] = child.read_text(encoding="utf-8", errors="replace")
+    return EnvSnapshot(files=dict(sorted(files.items())))

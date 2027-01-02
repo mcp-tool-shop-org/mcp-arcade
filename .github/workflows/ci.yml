@@ -16,21 +16,9 @@ on:
       - "site/astro.config.mjs"
       # Codecov reads its status and comment settings from this file.
       - "codecov.yml"
+  # No paths filter on pull_request so required status checks always report on docs/site PRs.
   pull_request:
     branches: [main]
-    paths:
-      - "pyproject.toml"
-      - "uv.lock"
-      - "src/**"
-      - "tests/**"
-      - "fuzz/**"
-      - ".github/workflows/**"
-      - "atlas/**"
-      - "site/package.json"
-      - "site/package-lock.json"
-      - "site/astro.config.mjs"
-      # Codecov reads its status and comment settings from this file.
-      - "codecov.yml"
   workflow_dispatch:
 
 permissions:
@@ -63,6 +51,12 @@ jobs:
           node-version: "22"
       - name: Atlas check
         run: npx --yes @dogfood-lab/atlas@1.28.0 check
+      - name: Version lockstep check
+        run: |
+          uv run python -c "import tomllib; from pathlib import Path; import mcp_arcade; pv = tomllib.loads(Path('pyproject.toml').read_text())['project']['version']; assert pv == mcp_arcade.__version__, f'version mismatch: pyproject={pv} pkg={mcp_arcade.__version__}'; print(f'version lockstep ok: {pv}')"
+      - name: Build docs site
+        working-directory: site
+        run: npm ci --no-audit --no-fund && npm run build
       - run: uv run ruff format --check .
       - run: uv run ruff check . --output-format=github
 

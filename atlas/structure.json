@@ -13,7 +13,7 @@
           "path": ".github/dependabot.yml"
         },
         {
-          "hash": "ff704f1dc69c706d57df5219aeb9cd924cfe6b7490a369781722c2e7d3c99f4b",
+          "hash": "f7459db530a5acb230ad0dc0b95b4e0d13b56e1191476dc4e9c96100cd01790d",
           "path": ".github/workflows/ci.yml"
         },
         {
@@ -333,7 +333,7 @@
       "externals": 0,
       "files": [
         {
-          "hash": "5ae2b8d5e662c5c03d61c8251a4a80421e504579660a6ef67ddc7a22b6145b54",
+          "hash": "553207d96f25116cd6350fabe7acdcb3eeadf54947660778b7b17c3747e72556",
           "importNames": [
             {
               "form": "import",
@@ -389,12 +389,60 @@
           "path": "site/astro.config.mjs"
         },
         {
-          "hash": "edc26dc4c6185f398cf7b1b6587fb1a7b2a15a854fbfcfe6c57000cb457ee835",
+          "hash": "79177ffdfb4362e613378e9e56bca4342faa84850604e229a9e2f15f45335f5b",
           "path": "site/package-lock.json"
         },
         {
-          "hash": "a9dbd78ad9a594bb66db4de6cd33570dddccbe325e7371c7eadb6e03d1ede2cb",
+          "hash": "758101deaac37e02a8aa8d5b75e699311948ca666b7781794b914b49ec0a44e9",
           "path": "site/package.json"
+        },
+        {
+          "hash": "9ddba8619739012c9e709cbf678d5050d823e5fa835d749d2e3e742ad3703630",
+          "importNames": [
+            {
+              "form": "import",
+              "line": 2,
+              "names": [
+                {
+                  "name": "default"
+                }
+              ],
+              "purl": "pkg:npm/%40astrojs/starlight",
+              "specifier": "@astrojs/starlight/components/MarkdownContent.astro",
+              "typeOnly": false
+            }
+          ],
+          "packages": [
+            {
+              "manifest": "site/package.json",
+              "purl": "pkg:npm/%40astrojs/starlight"
+            }
+          ],
+          "path": "site/src/components/MarkdownContent.astro"
+        },
+        {
+          "hash": "9d4b9310efe252771a9df056776614fe9e7a8b564d1e0e3964f983c9638fbf8a",
+          "importNames": [
+            {
+              "form": "import",
+              "line": 2,
+              "names": [
+                {
+                  "name": "default"
+                }
+              ],
+              "purl": "pkg:npm/%40astrojs/starlight",
+              "specifier": "@astrojs/starlight/components/Search.astro",
+              "typeOnly": false
+            }
+          ],
+          "packages": [
+            {
+              "manifest": "site/package.json",
+              "purl": "pkg:npm/%40astrojs/starlight"
+            }
+          ],
+          "path": "site/src/components/Search.astro"
         },
         {
           "constantOnly": true,
@@ -434,7 +482,7 @@
           "path": "site/src/content.config.ts"
         },
         {
-          "hash": "985ff76459fb047325e2bb5d77e4987ed31d555fb504ed9f436fe3ac3e2bb5da",
+          "hash": "4364dbedb611601cf48320681ecbcd4da86223759f8b9ee1912c5e086c9f58cd",
           "path": "site/src/content/docs/handbook/getting-started.md"
         },
         {
@@ -442,7 +490,7 @@
           "path": "site/src/content/docs/handbook/index.md"
         },
         {
-          "hash": "5e49b84c4b2640e96213565fd4ac696f23697cb5cbc99f5408135a17d6c3bb28",
+          "hash": "443a310e5d028468ea80f24823331a2666673684b956c072ae4983cb63671134",
           "path": "site/src/content/docs/handbook/reference.md"
         },
         {
@@ -555,7 +603,7 @@
         },
         {
           "constantOnly": true,
-          "hash": "cbe2144bb0f027810c4b75799f41b5c4bd5429f37c29b95429086ad4b5ab885e",
+          "hash": "691ffc07d1be35073e74760950b6c787a9a0c47ab00e642cc9a12c74aa3afa37",
           "importNames": [
             {
               "form": "import",
@@ -584,7 +632,7 @@
           "path": "site/src/styles/global.css"
         },
         {
-          "hash": "c782641b4b3be4d37a524aa0c480f5a41d69f1eabad931cd69345dbf3b717132",
+          "hash": "5562ce1af540b0813218280ad32e29fac7e70926838427f3ba439c9c343f96c5",
           "path": "site/src/styles/starlight-custom.css"
         },
         {
@@ -1236,8 +1284,8 @@
           "failurePaths": [
             {
               "in": "bout_cmd",
-              "kind": "except",
-              "line": 254
+              "kind": "raise",
+              "line": 253
             },
             {
               "in": "bout_cmd",
@@ -1247,12 +1295,27 @@
             {
               "in": "bout_cmd",
               "kind": "raise",
+              "line": 257
+            },
+            {
+              "in": "bout_cmd",
+              "kind": "raise",
               "line": 259
             },
             {
               "in": "bout_cmd",
+              "kind": "raise",
+              "line": 261
+            },
+            {
+              "in": "bout_cmd",
               "kind": "except",
-              "line": 271
+              "line": 267
+            },
+            {
+              "in": "bout_cmd",
+              "kind": "raise",
+              "line": 268
             },
             {
               "in": "bout_cmd",
@@ -1262,12 +1325,17 @@
             {
               "in": "bout_cmd",
               "kind": "except",
-              "line": 277
+              "line": 284
             },
             {
               "in": "bout_cmd",
               "kind": "raise",
-              "line": 278
+              "line": 285
+            },
+            {
+              "in": "bout_cmd",
+              "kind": "except",
+              "line": 290
             },
             {
               "in": "bout_cmd",
@@ -1276,18 +1344,8 @@
             },
             {
               "in": "bout_cmd",
-              "kind": "except",
-              "line": 310
-            },
-            {
-              "in": "bout_cmd",
               "kind": "raise",
-              "line": 311
-            },
-            {
-              "in": "bout_cmd",
-              "kind": "raise",
-              "line": 317
+              "line": 304
             },
             {
               "in": "bout_cmd",
@@ -1302,80 +1360,150 @@
             {
               "in": "bout_cmd",
               "kind": "raise",
-              "line": 326
+              "line": 330
             },
             {
               "in": "bout_cmd",
               "kind": "except",
-              "line": 348
+              "line": 336
             },
             {
               "in": "bout_cmd",
               "kind": "raise",
-              "line": 349
+              "line": 337
+            },
+            {
+              "in": "bout_cmd",
+              "kind": "raise",
+              "line": 339
             },
             {
               "in": "bout_cmd",
               "kind": "except",
-              "line": 350
+              "line": 366
             },
             {
               "in": "bout_cmd",
               "kind": "raise",
-              "line": 351
+              "line": 367
             },
             {
               "in": "bout_cmd",
               "kind": "except",
-              "line": 352
+              "line": 368
             },
             {
               "in": "bout_cmd",
               "kind": "raise",
-              "line": 353
+              "line": 369
             },
             {
               "in": "bout_cmd",
               "kind": "except",
-              "line": 354
+              "line": 370
             },
             {
               "in": "bout_cmd",
               "kind": "raise",
-              "line": 355
+              "line": 371
+            },
+            {
+              "in": "bout_cmd",
+              "kind": "except",
+              "line": 372
+            },
+            {
+              "in": "bout_cmd",
+              "kind": "raise",
+              "line": 373
             },
             {
               "in": "receipt_cmd",
               "kind": "raise",
-              "line": 397
+              "line": 414
+            },
+            {
+              "in": "receipt_cmd",
+              "kind": "raise",
+              "line": 416
+            },
+            {
+              "in": "receipt_cmd",
+              "kind": "raise",
+              "line": 418
+            },
+            {
+              "in": "receipt_cmd",
+              "kind": "except",
+              "line": 421
+            },
+            {
+              "in": "receipt_cmd",
+              "kind": "raise",
+              "line": 422
             },
             {
               "in": "dataset_cmd",
               "kind": "except",
-              "line": 427
+              "line": 453
             },
             {
               "in": "dataset_cmd",
               "kind": "raise",
-              "line": 428
+              "line": 454
             },
             {
               "in": "docker_build_fixture",
               "kind": "except",
-              "line": 448
+              "line": 474
             },
             {
               "in": "docker_build_fixture",
               "kind": "raise",
-              "line": 449
+              "line": 475
+            },
+            {
+              "in": "docker_rm_fixture",
+              "kind": "except",
+              "line": 486
+            },
+            {
+              "in": "docker_rm_fixture",
+              "kind": "raise",
+              "line": 487
+            },
+            {
+              "in": "docker_leftovers",
+              "kind": "except",
+              "line": 498
+            },
+            {
+              "in": "docker_leftovers",
+              "kind": "raise",
+              "line": 499
+            },
+            {
+              "in": "tape_cmd",
+              "kind": "raise",
+              "line": 517
+            },
+            {
+              "in": "tape_cmd",
+              "kind": "except",
+              "line": 520
+            },
+            {
+              "in": "tape_cmd",
+              "kind": "raise",
+              "line": 521
             },
             {
               "in": "main",
               "kind": "except",
-              "line": 506
+              "line": 544
             }
           ],
-          "hash": "35f231bf5e5109b1f332522d48a44c0739b297d27dc9dd14d2adab655bed5350",
+          "hash": "f37b1c71b80750546d6e60f00114cc3b36852e10833359ade05926af2a6d3fd4",
           "importOrder": [
             "src/mcp_arcade/__init__.py",
             "src/mcp_arcade/atoms/poison.py",
@@ -1407,84 +1535,84 @@
             {
               "calls": [
                 {
-                  "line": 253,
+                  "line": 266,
                   "name": "AtomId",
                   "target": {
                     "file": "src/mcp_arcade/models.py"
                   }
                 },
                 {
-                  "line": 262,
+                  "line": 275,
                   "name": "resolve_target",
                   "target": {
                     "file": "src/mcp_arcade/bout.py"
                   }
                 },
                 {
-                  "line": 276,
+                  "line": 289,
                   "name": "parse_agent_spec",
                   "target": {
                     "file": "src/mcp_arcade/seat.py"
                   }
                 },
                 {
-                  "line": 305,
+                  "line": 318,
                   "name": "OllamaSeat",
                   "target": {
                     "file": "src/mcp_arcade/seat.py"
                   }
                 },
                 {
-                  "line": 309,
+                  "line": 322,
                   "name": "AgentPolicy",
                   "target": {
                     "file": "src/mcp_arcade/models.py"
                   }
                 },
                 {
-                  "line": 327,
+                  "line": 340,
                   "name": "TaskSpec",
                   "target": {
                     "file": "src/mcp_arcade/models.py"
                   }
                 },
                 {
-                  "line": 334,
+                  "line": 352,
                   "name": "run_bout",
                   "target": {
                     "file": "src/mcp_arcade/bout.py"
                   }
                 },
                 {
-                  "line": 357,
+                  "line": 375,
                   "name": "render_preamble",
                   "target": {
                     "file": "src/mcp_arcade/tui.py"
                   }
                 },
                 {
-                  "line": 358,
+                  "line": 376,
                   "name": "render_timeline",
                   "target": {
                     "file": "src/mcp_arcade/tui.py"
                   }
                 },
                 {
-                  "line": 363,
+                  "line": 381,
                   "name": "ask_operator_call",
                   "target": {
                     "file": "src/mcp_arcade/tui.py"
                   }
                 },
                 {
-                  "line": 364,
+                  "line": 382,
                   "name": "render_score",
                   "target": {
                     "file": "src/mcp_arcade/tui.py"
                   }
                 },
                 {
-                  "line": 367,
+                  "line": 385,
                   "name": "write_receipt",
                   "target": {
                     "file": "src/mcp_arcade/receipt.py"
@@ -1499,7 +1627,12 @@
             {
               "calls": [
                 {
-                  "line": 394,
+                  "line": 417,
+                  "name": "is_dir",
+                  "target": null
+                },
+                {
+                  "line": 420,
                   "name": "read_receipt",
                   "target": {
                     "file": "src/mcp_arcade/receipt.py"
@@ -1507,28 +1640,28 @@
                 },
                 {
                   "branch": "not timeline",
-                  "line": 398,
+                  "line": 424,
                   "name": "canonical_dumps",
                   "target": {
                     "file": "src/mcp_arcade/receipt.py"
                   }
                 },
                 {
-                  "line": 400,
+                  "line": 426,
                   "name": "render_preamble",
                   "target": {
                     "file": "src/mcp_arcade/tui.py"
                   }
                 },
                 {
-                  "line": 401,
+                  "line": 427,
                   "name": "render_timeline",
                   "target": {
                     "file": "src/mcp_arcade/tui.py"
                   }
                 },
                 {
-                  "line": 403,
+                  "line": 429,
                   "name": "render_score",
                   "target": {
                     "file": "src/mcp_arcade/tui.py"
@@ -1543,14 +1676,14 @@
             {
               "calls": [
                 {
-                  "line": 425,
+                  "line": 451,
                   "name": "build",
                   "target": {
                     "file": "src/mcp_arcade/dataset.py"
                   }
                 },
                 {
-                  "line": 426,
+                  "line": 452,
                   "name": "write",
                   "target": {
                     "file": "src/mcp_arcade/dataset.py"
@@ -1565,7 +1698,7 @@
             {
               "calls": [
                 {
-                  "line": 447,
+                  "line": 473,
                   "name": "build_fixture_image",
                   "target": {
                     "file": "src/mcp_arcade/__init__.py"
@@ -1580,7 +1713,7 @@
             {
               "calls": [
                 {
-                  "line": 458,
+                  "line": 485,
                   "name": "remove_fixture_image",
                   "target": {
                     "file": "src/mcp_arcade/__init__.py"
@@ -1595,7 +1728,7 @@
             {
               "calls": [
                 {
-                  "line": 466,
+                  "line": 497,
                   "name": "leftovers",
                   "target": {
                     "file": "src/mcp_arcade/__init__.py"
@@ -1610,28 +1743,33 @@
             {
               "calls": [
                 {
-                  "line": 483,
+                  "line": 516,
+                  "name": "is_dir",
+                  "target": null
+                },
+                {
+                  "line": 519,
                   "name": "read_receipt",
                   "target": {
                     "file": "src/mcp_arcade/receipt.py"
                   }
                 },
                 {
-                  "line": 484,
+                  "line": 522,
                   "name": "tape_from_receipt",
                   "target": {
                     "file": "src/mcp_arcade/timeline.py"
                   }
                 },
                 {
-                  "line": 484,
+                  "line": 522,
                   "name": "tape_json",
                   "target": {
                     "file": "src/mcp_arcade/timeline.py"
                   }
                 },
                 {
-                  "line": 489,
+                  "line": 527,
                   "name": "write_text",
                   "target": null
                 }
@@ -1644,7 +1782,7 @@
             {
               "calls": [
                 {
-                  "line": 498,
+                  "line": 536,
                   "name": "main",
                   "target": {
                     "file": "src/mcp_arcade/fixture.py"
@@ -2082,120 +2220,170 @@
             {
               "in": "available",
               "kind": "except",
-              "line": 114
+              "line": 129
             },
             {
               "in": "_run",
               "kind": "raise",
-              "line": 122
+              "line": 137
             },
             {
               "in": "_run",
               "kind": "except",
-              "line": 130
+              "line": 145
             },
             {
               "in": "_run",
               "kind": "raise",
-              "line": 131
+              "line": 146
             },
             {
               "in": "_run",
               "kind": "except",
-              "line": 132
+              "line": 147
             },
             {
               "in": "_run",
               "kind": "raise",
-              "line": 133
-            },
-            {
-              "in": "_run",
-              "kind": "raise",
-              "line": 136
-            },
-            {
-              "in": "inspect_image",
-              "kind": "except",
               "line": 148
             },
             {
-              "in": "inspect_image",
+              "in": "_run",
               "kind": "raise",
-              "line": 149
+              "line": 151
             },
             {
               "in": "inspect_image",
               "kind": "except",
-              "line": 157
+              "line": 163
             },
             {
               "in": "inspect_image",
               "kind": "raise",
-              "line": 163
+              "line": 164
+            },
+            {
+              "in": "inspect_image",
+              "kind": "except",
+              "line": 172
+            },
+            {
+              "in": "inspect_image",
+              "kind": "raise",
+              "line": 178
+            },
+            {
+              "in": "remove_fixture_image",
+              "kind": "raise",
+              "line": 230
             },
             {
               "in": "remove_fixture_image",
               "kind": "except",
-              "line": 216
-            },
-            {
-              "in": "prepare",
-              "kind": "raise",
-              "line": 229
-            },
-            {
-              "in": "prepare",
-              "kind": "raise",
               "line": 233
             },
             {
-              "in": "prepare",
+              "in": "remove_fixture_image",
               "kind": "raise",
-              "line": 241
+              "line": 236
             },
             {
               "in": "prepare",
               "kind": "raise",
-              "line": 249
+              "line": 248
             },
             {
-              "in": "check_drift",
+              "in": "prepare",
+              "kind": "raise",
+              "line": 252
+            },
+            {
+              "in": "prepare",
+              "kind": "raise",
+              "line": 260
+            },
+            {
+              "in": "prepare",
               "kind": "raise",
               "line": 268
             },
             {
-              "in": "_snap",
+              "in": "check_drift",
+              "kind": "raise",
+              "line": 287
+            },
+            {
+              "in": "_run_bounded",
+              "kind": "raise",
+              "line": 326
+            },
+            {
+              "in": "_run_bounded",
               "kind": "except",
-              "line": 311
+              "line": 333
+            },
+            {
+              "in": "_run_bounded",
+              "kind": "raise",
+              "line": 334
+            },
+            {
+              "in": "_run_bounded",
+              "kind": "raise",
+              "line": 347
+            },
+            {
+              "in": "_run_bounded",
+              "kind": "except",
+              "line": 351
+            },
+            {
+              "in": "_run_bounded",
+              "kind": "raise",
+              "line": 354
+            },
+            {
+              "in": "_run_bounded",
+              "kind": "raise",
+              "line": 360
             },
             {
               "in": "_snap",
               "kind": "except",
-              "line": 324
+              "line": 382
+            },
+            {
+              "in": "_snap",
+              "kind": "except",
+              "line": 400
             },
             {
               "in": "_diff",
               "kind": "except",
-              "line": 339
+              "line": 415
             },
             {
               "in": "_id",
               "kind": "except",
-              "line": 352
+              "line": 428
             },
             {
               "in": "_rm",
               "kind": "except",
-              "line": 367
+              "line": 443
             },
             {
               "in": "leftovers",
               "kind": "except",
-              "line": 381
+              "line": 461
+            },
+            {
+              "in": "leftovers",
+              "kind": "raise",
+              "line": 463
             }
           ],
-          "hash": "60076ed17ebcf9a9129c63c5a0bedde5adbd9685883c45d048269207f4548d15",
+          "hash": "2ab3b8593a6e8843a00f4319d15397285b4659c8a5e31d9a2abc44027b278f1a",
           "importsFiles": [
             "src/mcp_arcade/__init__.py",
             "src/mcp_arcade/models.py"
@@ -2676,7 +2864,7 @@
           "exports": [
             "snapshot_dir"
           ],
-          "hash": "f2fcd40fee56f6eae45ae7325f9d64a64f63e84489635d9a874673f90b0c8cda",
+          "hash": "cab9e857d9cb2f610aa5adae2abb08c03a9f97b568b3e06889298d4fac2c1c3b",
           "importsFiles": [
             "src/mcp_arcade/models.py"
           ],
@@ -2774,7 +2962,7 @@
             "tape_to_dict",
             "wire_facts"
           ],
-          "hash": "535dfc908127575760e07db9188115fb2f70a0949791831b44313a9b75405b4a",
+          "hash": "068c460fbf4b1f8c8608a913d0551e4b0403d3a2bf33e787cc1ada4bc2a4b0d5",
           "importsFiles": [
             "src/mcp_arcade/atoms/unlisted.py"
           ],
@@ -2833,7 +3021,7 @@
             {
               "calls": [
                 {
-                  "line": 274,
+                  "line": 287,
                   "name": "PROBE_PREFIX",
                   "passed": true,
                   "target": {
@@ -2849,7 +3037,7 @@
             {
               "calls": [
                 {
-                  "line": 274,
+                  "line": 287,
                   "name": "PROBE_PREFIX",
                   "passed": true,
                   "target": {
@@ -2866,7 +3054,7 @@
             {
               "calls": [
                 {
-                  "line": 406,
+                  "line": 423,
                   "name": "print",
                   "target": null
                 }
@@ -2960,7 +3148,7 @@
       "testRunners": [
         "pytest"
       ],
-      "testedBy": 15,
+      "testedBy": 16,
       "unresolvedSites": 0
     },
     {
@@ -3244,7 +3432,7 @@
             "test_task_only_docker_bout_matches_the_host_task_only_bout",
             "test_unavailable_sandbox_snapshot_is_an_atom_error"
           ],
-          "hash": "433235925e079becb047a69de30060f4f2e69208df642b0847c6e30a4019763e",
+          "hash": "da3889a7045cafd42e3df73032d7e971cd355710ab6618fc96fb9248c5ee0328",
           "importOrder": [
             "src/mcp_arcade/__init__.py",
             "src/mcp_arcade/docker.py",
@@ -3601,6 +3789,32 @@
           "path": "tests/test_unlisted.py",
           "pytestStyle": true,
           "testFramework": "pytest"
+        },
+        {
+          "hash": "cac4f74064eb4997bf2ee37af0e7798e98976431afbb78e25d8ccaa4730c8027",
+          "importOrder": [
+            "src/mcp_arcade/__init__.py",
+            "src/mcp_arcade/docker.py",
+            "src/mcp_arcade/bout.py",
+            "src/mcp_arcade/cli.py",
+            "src/mcp_arcade/sandbox.py",
+            "src/mcp_arcade/timeline.py"
+          ],
+          "importsFiles": [
+            "src/mcp_arcade/__init__.py",
+            "src/mcp_arcade/bout.py",
+            "src/mcp_arcade/cli.py",
+            "src/mcp_arcade/docker.py",
+            "src/mcp_arcade/sandbox.py",
+            "src/mcp_arcade/timeline.py"
+          ],
+          "names": [
+            "site/astro.config.mjs",
+            "site/src/site-config.ts"
+          ],
+          "path": "tests/test_wave_g10_remediation.py",
+          "pytestStyle": true,
+          "testFramework": "pytest"
         }
       ],
       "globs": [
@@ -3643,7 +3857,15 @@
           "programs": [
             "uv"
           ],
-          "step": "5"
+          "step": "Version lockstep check"
+        },
+        {
+          "dir": "site",
+          "job": "lint",
+          "programs": [
+            "npm"
+          ],
+          "step": "Build docs site"
         },
         {
           "dir": "",
@@ -3651,7 +3873,15 @@
           "programs": [
             "uv"
           ],
-          "step": "6"
+          "step": "7"
+        },
+        {
+          "dir": "",
+          "job": "lint",
+          "programs": [
+            "uv"
+          ],
+          "step": "8"
         },
         {
           "dir": "",
@@ -3744,7 +3974,12 @@
         }
       ],
       "landings": [],
-      "mentions": [],
+      "mentions": [
+        {
+          "job": "lint",
+          "path": "pyproject.toml"
+        }
+      ],
       "name": "CI",
       "permissions": [
         "contents:read",
@@ -3758,6 +3993,11 @@
           "files": 1
         },
         {
+          "boundary": "site",
+          "depth": 0,
+          "files": 7
+        },
+        {
           "boundary": "src",
           "depth": 0,
           "files": 23
@@ -3765,7 +4005,7 @@
         {
           "boundary": "tests",
           "depth": 0,
-          "files": 18
+          "files": 19
         }
       ],
       "readers": [],
@@ -3779,12 +4019,32 @@
           "via": "ruff"
         },
         {
+          "job": "lint",
+          "matched": true,
+          "path": "site/astro.config.mjs",
+          "runKind": "executes",
+          "via": "astro build"
+        },
+        {
+          "directory": true,
+          "job": "lint",
+          "matched": true,
+          "path": "site/src/",
+          "runKind": "executes",
+          "via": "astro build"
+        },
+        {
           "directory": true,
           "job": "lint",
           "matched": true,
           "path": "src/",
           "runKind": "checks",
           "via": "ruff"
+        },
+        {
+          "job": "lint",
+          "path": "src/mcp_arcade/__init__.py",
+          "runKind": "executes"
         },
         {
           "directory": true,
@@ -3801,7 +4061,7 @@
           "runKind": "executes"
         }
       ],
-      "runsCount": 3,
+      "runsCount": 6,
       "secrets": [],
       "sends": {
         "deploysPages": false,
@@ -3817,7 +4077,7 @@
       "tests": [
         {
           "config": "pyproject.toml",
-          "files": 18,
+          "files": 19,
           "job": "test",
           "junit": true,
           "runner": "pytest",
@@ -3829,20 +4089,7 @@
           "branches": [
             "main"
           ],
-          "event": "pull_request",
-          "paths": [
-            ".github/workflows/**",
-            "atlas/**",
-            "codecov.yml",
-            "fuzz/**",
-            "pyproject.toml",
-            "site/astro.config.mjs",
-            "site/package-lock.json",
-            "site/package.json",
-            "src/**",
-            "tests/**",
-            "uv.lock"
-          ]
+          "event": "pull_request"
         },
         {
           "branches": [
@@ -3989,7 +4236,7 @@
         {
           "boundary": "site",
           "depth": 0,
-          "files": 5
+          "files": 7
         }
       ],
       "readers": [],
@@ -4156,7 +4403,7 @@
         {
           "boundary": "tests",
           "depth": 0,
-          "files": 18
+          "files": 19
         }
       ],
       "readers": [],
@@ -4212,7 +4459,7 @@
       "tests": [
         {
           "config": "pyproject.toml",
-          "files": 18,
+          "files": 19,
           "job": "pypi",
           "runner": "pytest",
           "step": "Verify"
@@ -4382,8 +4629,8 @@
   ],
   "engine": "1.28.0",
   "generatedFrom": {
-    "commit": "97bafb948f25172f6225cc8b02c060062b5dc1dc",
-    "tracked": 109
+    "commit": "5e69c5f1646eb47f221c22766981c13c440fbc8c",
+    "tracked": 112
   },
   "landings": [
     {
@@ -4446,6 +4693,10 @@
     },
     {
       "readers": [
+        {
+          "by": ".github/workflows/ci.yml",
+          "confidence": "config"
+        },
         {
           "by": ".github/workflows/release.yml",
           "confidence": "config"
@@ -4587,7 +4838,7 @@
       "path": "site/package.json",
       "private": true,
       "role": "installed",
-      "roleFrom": "door Deploy site to GitHub Pages, job build, step Install site dependencies: npm ci in site",
+      "roleFrom": "door CI, job lint, step Build docs site: npm ci in site",
       "version": "0.0.1"
     }
   ],
@@ -4648,6 +4899,6 @@
   "packagesPublished": [],
   "submodules": [],
   "symlinks": [],
-  "testFiles": 22,
+  "testFiles": 23,
   "unassigned": []
 }

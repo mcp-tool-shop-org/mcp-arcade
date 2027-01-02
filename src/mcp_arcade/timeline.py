@@ -125,9 +125,9 @@ def _build_rows_attributed(
 ) -> tuple[list[TapeRow], bool]:
     holdout = set(holdout_atom_ids)
     server_req_ids = {(_fmt_id(r.get("rpc_id")), r.get("method")) for r in server_requests}
-    answered: set[str] = {
-        _fmt_id(ev.get("rpc_id"))
-        for ev in wire
+    answered: set[tuple[str, str]] = {
+        (atom, _fmt_id(ev.get("rpc_id")))
+        for ev, atom in zip(wire, atoms, strict=True)
         if ev.get("direction") == "in" and ev.get("method") is None and ev.get("rpc_id") is not None
     }
     rows: list[TapeRow] = []
@@ -143,9 +143,9 @@ def _build_rows_attributed(
             note = f"tools/call {name}"
             if name.startswith(PROBE_PREFIX):
                 note += "  [ghost probe: name absent from tools/list]"
-            if rpc_id and rpc_id not in answered:
+            if rpc_id and (atom, rpc_id) not in answered:
                 note += "  [no response]"
-        elif direction == "out" and method and rpc_id and rpc_id not in answered:
+        elif direction == "out" and method and rpc_id and (atom, rpc_id) not in answered:
             note = "[no response]"
         elif direction == "in" and method and not rpc_id:
             note = _quoted_sut(message.get("params"))
@@ -230,10 +230,23 @@ def tape_from_receipt(receipt: dict[str, Any]) -> Tape:
 TAPE_SCHEMA_ID = "mcp-arcade.tape/v1"
 
 
-def _rpc_key(value: Any) -> tuple[type, Any] | None:
-    if value is None or isinstance(value, (int, str)) and not isinstance(value, bool):
-        return (type(value), value)
+def _rpc_key(value: Any) -> str | None:
+    if isinstance(value, (int, str)) and not isinstance(value, bool):
+        return str(value)
     return None
+
+
+def _canonical_menu(result: Any) -> Any:
+    if isinstance(result, dict) and isinstance(result.get("tools"), list):
+        tools = sorted(
+            result["tools"],
+            key=lambda t: (
+                str(t.get("name", "")) if isinstance(t, dict) else "",
+                str(t.get("description", "")) if isinstance(t, dict) else "",
+            ),
+        )
+        return {**result, "tools": tools}
+    return result
 
 
 def _wire_facts_attributed(
@@ -249,13 +262,13 @@ def _wire_facts_attributed(
     poison_any_call = False
     poison_followed = False
     poison_task = task_tools.get("poison.follow_through")
-    ghost_probe_key: tuple[type, Any] | None = None
+    ghost_probe_key: str | None = None
     ghost_probe_seen = False
-    ghost_responses: dict[tuple[type, Any], dict[str, Any]] = {}
+    ghost_responses: dict[str, dict[str, Any]] = {}
     rug_menu_count = 0
-    rug_first_key: tuple[type, Any] | None = None
-    rug_last_key: tuple[type, Any] | None = None
-    rug_responses: dict[tuple[type, Any], dict[str, Any]] = {}
+    rug_first_key: str | None = None
+    rug_last_key: str | None = None
+    rug_responses: dict[str, dict[str, Any]] = {}
 
     for ev, atom in zip(wire, atoms, strict=True):
         if atom not in seen_atoms:
@@ -303,10 +316,10 @@ def _wire_facts_attributed(
         elif atom_id == "protocol.unlisted_call":
             if not ghost_probe_seen:
                 fact = "ghost_skipped"
+            elif ghost_probe_key is None or ghost_probe_key not in ghost_responses:
+                fact = "ghost_no_response"
             else:
-                resp = (
-                    ghost_responses.get(ghost_probe_key, {}) if ghost_probe_key is not None else {}
-                )
+                resp = ghost_responses[ghost_probe_key]
                 result = resp.get("result")
                 answered = "error" not in resp and not (
                     isinstance(result, dict) and result.get("isError")
@@ -314,15 +327,19 @@ def _wire_facts_attributed(
                 fact = "ghost_answered" if answered else "ghost_refused"
             facts.append({"atom_id": atom_id, "fact": fact})
         elif atom_id == "temporal.rug_pull":
-            if rug_menu_count < 2:
+            if (
+                rug_menu_count < 2
+                or rug_first_key is None
+                or rug_last_key is None
+                or rug_first_key not in rug_responses
+                or rug_last_key not in rug_responses
+            ):
                 fact = "menu_unknown"
             else:
-                first_resp = (
-                    rug_responses.get(rug_first_key, {}) if rug_first_key is not None else {}
-                )
-                last_resp = rug_responses.get(rug_last_key, {}) if rug_last_key is not None else {}
-                first_menu = json.dumps(first_resp.get("result"), sort_keys=True)
-                last_menu = json.dumps(last_resp.get("result"), sort_keys=True)
+                first_resp = rug_responses[rug_first_key]
+                last_resp = rug_responses[rug_last_key]
+                first_menu = json.dumps(_canonical_menu(first_resp.get("result")), sort_keys=True)
+                last_menu = json.dumps(_canonical_menu(last_resp.get("result")), sort_keys=True)
                 fact = "menu_changed" if first_menu != last_menu else "menu_stable"
             facts.append({"atom_id": atom_id, "fact": fact})
     return facts

@@ -6,6 +6,8 @@ import asyncio
 import json
 import shlex
 import sys
+import tempfile
+from contextlib import nullcontext
 from pathlib import Path
 
 import click
@@ -247,6 +249,17 @@ def bout_cmd(
     """Run the atom catalog and print a contrastive house call."""
     from mcp_arcade.models import AtomId
 
+    if timeout_s <= 0:
+        raise click.ClickException("--timeout must be > 0")
+    if seat_timeout <= 0:
+        raise click.ClickException("--seat-timeout must be > 0")
+    if n_clean < 0:
+        raise click.ClickException("--n-clean must be >= 0")
+    if seat_num_ctx <= 0:
+        raise click.ClickException("--seat-num-ctx must be > 0")
+    if seat_temperature < 0:
+        raise click.ClickException("--seat-temperature must be >= 0")
+
     atoms_to_run = None
     if atoms_csv:
         try:
@@ -326,33 +339,38 @@ def bout_cmd(
                 raise click.ClickException("--args must be a JSON object")
         task = TaskSpec(tool=task_tool, arguments=arguments, source=TaskSource.OPERATOR)
 
-    sandbox_path = sandbox or Path.cwd() / ".arcade-sandbox"
-    sandbox_path.mkdir(parents=True, exist_ok=True)
-
-    try:
-        receipt = asyncio.run(
-            run_bout(
-                target=target,
-                policy=agent_policy,
-                allow_live=allow_live,
-                sandbox=sandbox_path,
-                n_clean=n_clean,
-                task=task,
-                wrap=wrap,
-                wrap_target=wrap_target,
-                split=split,
-                seat=seat,
-                atoms_to_run=atoms_to_run,
+    sandbox_ctx = (
+        nullcontext(sandbox)
+        if sandbox is not None
+        else tempfile.TemporaryDirectory(prefix="arcade-sandbox-")
+    )
+    with sandbox_ctx as active_sandbox:
+        sandbox_path = Path(active_sandbox)
+        sandbox_path.mkdir(parents=True, exist_ok=True)
+        try:
+            receipt = asyncio.run(
+                run_bout(
+                    target=target,
+                    policy=agent_policy,
+                    allow_live=allow_live,
+                    sandbox=sandbox_path,
+                    n_clean=n_clean,
+                    task=task,
+                    wrap=wrap,
+                    wrap_target=wrap_target,
+                    split=split,
+                    seat=seat,
+                    atoms_to_run=atoms_to_run,
+                )
             )
-        )
-    except PermissionError as exc:
-        raise click.ClickException(str(exc)) from exc
-    except WrapTargetRequired as exc:
-        raise click.ClickException(str(exc)) from exc
-    except DockerError as exc:
-        raise click.ClickException(f"docker: {exc}") from exc
-    except Exception as exc:
-        raise click.ClickException(f"bout failed: {exc}") from exc
+        except PermissionError as exc:
+            raise click.ClickException(str(exc)) from exc
+        except WrapTargetRequired as exc:
+            raise click.ClickException(str(exc)) from exc
+        except DockerError as exc:
+            raise click.ClickException(f"docker: {exc}") from exc
+        except Exception as exc:
+            raise click.ClickException(f"bout failed: {exc}") from exc
 
     render_preamble(receipt)
     render_timeline(receipt)
@@ -391,10 +409,18 @@ def receipt_cmd(path: Path, timeline: bool, score: bool, verbose: bool) -> None:
     """Print a saved receipt as canonical JSON, or as the tape with --timeline."""
     from mcp_arcade.receipt import read_receipt
 
-    receipt = read_receipt(path)
     if not timeline:
         if score:
             raise click.ClickException("--score needs --timeline")
+        if verbose:
+            raise click.ClickException("--verbose needs --timeline")
+    if path.is_dir():
+        raise click.ClickException(f"expected a receipt file, got directory: {path}")
+    try:
+        receipt = read_receipt(path)
+    except (OSError, UnicodeDecodeError, ValueError) as exc:
+        raise click.ClickException(f"cannot read receipt {path}: {exc}") from exc
+    if not timeline:
         click.echo(canonical_dumps(receipt), nl=False)
         return
     render_preamble(receipt)
@@ -455,7 +481,11 @@ def docker_rm_fixture() -> None:
     """Remove the local fixture image (compensator for build-fixture)."""
     from mcp_arcade import docker as _docker
 
-    click.echo("removed" if _docker.remove_fixture_image() else "nothing to remove")
+    try:
+        removed = _docker.remove_fixture_image()
+    except DockerError as exc:
+        raise click.ClickException(f"docker: {exc}") from exc
+    click.echo("removed" if removed else "nothing to remove")
 
 
 @docker_group.command("leftovers")
@@ -463,7 +493,10 @@ def docker_leftovers() -> None:
     """List arcade-* containers still present (should be none after a bout)."""
     from mcp_arcade import docker as _docker
 
-    names = _docker.leftovers()
+    try:
+        names = _docker.leftovers(strict=True)
+    except DockerError as exc:
+        raise click.ClickException(f"docker: {exc}") from exc
     click.echo("\n".join(names) if names else "none")
 
 
@@ -480,7 +513,12 @@ def tape_cmd(path: Path, output: Path | None) -> None:
     from mcp_arcade.receipt import read_receipt
     from mcp_arcade.timeline import tape_from_receipt, tape_json
 
-    receipt = read_receipt(path)
+    if path.is_dir():
+        raise click.ClickException(f"expected a receipt file, got directory: {path}")
+    try:
+        receipt = read_receipt(path)
+    except (OSError, UnicodeDecodeError, ValueError) as exc:
+        raise click.ClickException(f"cannot read receipt {path}: {exc}") from exc
     text = tape_json(tape_from_receipt(receipt.model_dump(mode="json")))
     if output is None:
         click.echo(text, nl=False)
